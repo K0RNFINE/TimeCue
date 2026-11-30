@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SchoolOS · ม.6/1</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b12;--surface:rgba(10,18,36,.85);--glass:rgba(255,255,255,.05);--border:rgba(80,140,255,.18);--accent:#4f9eff;--accent2:#a78bfa;--green:#34d399;--gold:#fbbf24;--red:#f87171;--cyan:#22d3ee;--indigo:#818cf8;--text:#ddeeff;--muted:#6a8fb0;--r:13px;--fhud:'Orbitron',monospace;--fbody:'Sarabun',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fbody);background:var(--bg);background-image:url('jpcity.jfif'),radial-gradient(ellipse at 15% 10%,rgba(79,158,255,.1),transparent 50%),radial-gradient(ellipse at 85% 90%,rgba(167,139,250,.09),transparent 50%);background-size:cover;background-position:center;background-attachment:fixed;background-blend-mode:overlay,normal,normal;color:var(--text);min-height:100vh}
+.hidden{display:none!important}
+.sync-badge{position:fixed;top:10px;right:12px;z-index:9999;font-family:var(--fhud);font-size:.58rem;letter-spacing:.1em;padding:4px 12px;border-radius:999px;border:1px solid var(--border);backdrop-filter:blur(10px);background:rgba(7,11,18,.8);display:flex;align-items:center;gap:6px}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.sync-badge.synced .sync-dot{background:var(--green);box-shadow:0 0 6px var(--green)}
+.sync-badge.syncing .sync-dot{background:var(--gold);box-shadow:0 0 6px var(--gold);animation:sdot 1s infinite}
+.sync-badge.error .sync-dot{background:var(--red);box-shadow:0 0 6px var(--red)}
+@keyframes sdot{50%{opacity:.25}}
+.page{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:24px 18px 60px}
+.userbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:20px 0 14px;font-size:.85rem}
+.userbar .who{color:var(--cyan);font-weight:600}
+.userbar .acts{display:flex;gap:6px;flex-wrap:wrap}
+.banner{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:var(--gold);border-radius:10px;padding:8px 12px;font-size:.8rem;margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.section-divider{display:flex;align-items:center;gap:12px;margin:28px 0 18px}
+.sd-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+.sd-label{font-family:var(--fhud);font-size:.65rem;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;padding:4px 14px;border:1px solid var(--border);border-radius:999px;background:rgba(7,11,18,.7)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.card-title{font-family:var(--fhud);font-size:.72rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:5px}
+.card-sub{font-size:.8rem;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.tt-header{text-align:center;margin-bottom:18px}
+.tt-header h1{font-family:var(--fhud);font-size:clamp(.9rem,3.5vw,1.4rem);font-weight:700;letter-spacing:.06em;background:linear-gradient(135deg,var(--cyan),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.clocks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.clock-box{font-family:var(--fhud);color:var(--cyan);font-size:clamp(1.3rem,5vw,2rem);background:rgba(0,0,0,.6);border:1px solid var(--border);border-radius:var(--r);padding:9px 22px;box-shadow:0 0 20px rgba(34,211,238,.2);letter-spacing:.08em;min-width:170px;text-align:center}
+.countdown-box{color:var(--red)}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.2}}
+.blink{animation:blink 1s steps(2,start) infinite}
+.tt-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.prog-block{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.prog-title{font-family:var(--fhud);font-size:.6rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:4px}
+.prog-sub{font-size:.82rem;margin-bottom:6px;line-height:1.4}
+.prog-note{font-size:.75rem;color:var(--muted);margin-bottom:6px}
+.prog-bar{width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:999px;transition:width .3s}
+.prog-eta{margin-top:5px;font-size:.75rem;color:var(--cyan);font-family:var(--fhud)}
+.current-subject-bar{text-align:center;font-size:1rem;font-weight:600;color:#fff;background:rgba(0,0,0,.55);border:1px solid var(--border);border-radius:10px;padding:9px 14px;margin:10px 0}
+.table-wrapper{width:100%;overflow-x:auto}
+table.desktop-table{border-collapse:collapse;width:100%;table-layout:fixed;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden;min-width:900px}
+th,td{border:1px solid rgba(255,255,255,.1);padding:8px 6px;text-align:center;background:rgba(255,255,255,.04);font-size:.75rem;line-height:1.35;color:var(--text);position:relative}
+thead th{background:rgba(79,158,255,.25);color:#fff;font-family:var(--fhud);font-size:.62rem}
+tbody th{background:rgba(79,158,255,.15);color:var(--cyan);font-size:.72rem}
+td.highlighted{background:rgba(79,158,255,.35)!important;box-shadow:inset 0 0 12px rgba(79,158,255,.4);font-weight:700}
+.editing td:not(.x),.editing .period-row{cursor:pointer;outline:1px dashed rgba(167,139,250,.5);outline-offset:-2px}
+.task-dot{display:inline-block;width:7px;height:7px;border-radius:50%;position:absolute;cursor:pointer;z-index:2;animation:tdpulse 2s infinite}
+.task-dot.dot-task{background:var(--gold);box-shadow:0 0 6px var(--gold);bottom:3px;right:3px}
+.task-dot.dot-recur{background:var(--indigo);box-shadow:0 0 6px var(--indigo);top:3px;right:3px}
+@keyframes tdpulse{50%{transform:scale(1.45)}}
+.task-popup{position:absolute;z-index:8000;background:rgba(7,11,20,.95);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.7);backdrop-filter:blur(16px);min-width:200px;max-width:290px}
+.task-popup-title{font-family:var(--fhud);font-size:.6rem;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.task-popup-item{font-size:.8rem;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);line-height:1.4}
+.task-popup-item:last-child{border-bottom:none}
+.tpi-due{font-size:.7rem;color:var(--muted)}
+.task-popup-close{position:absolute;top:8px;right:10px;color:var(--muted);background:none;border:none;padding:2px 6px}
+.modal-overlay{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal-box{background:rgba(7,11,20,.97);border:1px solid var(--border);border-radius:var(--r);padding:20px;width:100%;max-width:360px;max-height:90vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.8)}
+.modal-title{font-family:var(--fhud);font-size:.65rem;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
+.subject-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto}
+.subject-opt{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent;font-size:.82rem}
+.subject-opt:hover{background:rgba(79,158,255,.1);border-color:var(--border)}
+.modal-actions{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
+.mobile-cards{display:none;flex-direction:column;gap:12px;width:100%}
+.day-card{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:11px;overflow:hidden}
+.day-card-header{background:rgba(79,158,255,.22);color:var(--cyan);font-family:var(--fhud);font-size:.7rem;font-weight:700;padding:8px 14px}
+.period-row{display:flex;align-items:stretch;border-top:1px solid rgba(255,255,255,.06)}
+.period-time{background:rgba(79,158,255,.1);color:var(--muted);font-size:.65rem;font-weight:600;padding:8px 6px;min-width:68px;display:flex;align-items:center;justify-content:center;text-align:center;border-right:1px solid rgba(255,255,255,.07);font-family:var(--fhud)}
+.period-subject{flex:1;padding:7px 10px;font-size:.78rem;line-height:1.4;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.period-subject.lunch-cell{color:var(--muted);font-style:italic}
+.period-subject.empty-cell{color:rgba(255,255,255,.2)}
+.period-row.highlighted-row .period-time{background:rgba(79,158,255,.3);color:var(--cyan)}
+.period-row.highlighted-row .period-subject{background:rgba(79,158,255,.15);font-weight:700}
+.mob-dot-wrap{display:flex;gap:3px;flex-shrink:0}
+.mob-task-dot{width:8px;height:8px;border-radius:50%;cursor:pointer;animation:tdpulse 2s infinite}
+.mob-task-dot.dot-task{background:var(--gold);box-shadow:0 0 5px var(--gold)}
+.mob-task-dot.dot-recur{background:var(--indigo);box-shadow:0 0 5px var(--indigo)}
+.form-stack{display:flex;flex-direction:column;gap:9px}
+textarea,input[type=date],input[type=time],input[type=text],input[type=email],input[type=password],input[type=tel],select{font-family:var(--fbody);background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:9px;color:var(--text);outline:none;padding:9px 12px;font-size:.9rem;width:100%}
+textarea:focus,input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,158,255,.12)}
+textarea{min-height:80px;resize:vertical;line-height:1.5}
+select option{background:#0a1224}
+.form-row-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form-row-inline input,.form-row-inline select{flex:1 1 120px;width:auto;color-scheme:dark}
+input[type=date],input[type=time]{color-scheme:dark}
+.subject-link-btn{font-weight:600;border:1px dashed rgba(79,158,255,.4);border-radius:8px;padding:6px 12px;font-size:.8rem;background:rgba(79,158,255,.07);color:var(--muted)}
+.subject-link-btn.has-subs{border-color:var(--accent);color:var(--accent)}
+.repeat-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.repeat-label{font-size:.82rem;color:var(--muted)}
+.toggle-btn{border:1px solid var(--border);padding:5px 14px;font-size:.78rem;background:rgba(0,0,0,.3);color:var(--muted)}
+.toggle-btn.active{background:rgba(129,140,248,.2);border-color:var(--indigo);color:var(--indigo)}
+.repeat-options{display:none;flex:1}.repeat-options.visible{display:flex}
+.specific-dates-wrap{display:none;flex-direction:column;gap:6px}.specific-dates-wrap.visible{display:flex}
+.date-chip-row{display:flex;flex-wrap:wrap;gap:5px}
+.date-chip{background:rgba(129,140,248,.15);border:1px solid rgba(129,140,248,.3);border-radius:999px;padding:3px 10px;font-size:.72rem;color:var(--indigo);display:inline-flex;gap:4px}
+.date-chip .rm{cursor:pointer}
+.add-date-row{display:flex;gap:6px}
+button{font-family:var(--fbody);font-weight:700;border:none;border-radius:999px;padding:7px 16px;cursor:pointer;font-size:.82rem;white-space:nowrap;transition:opacity .15s,transform .1s;color:var(--text)}
+button:active{transform:scale(.96)}button:hover{opacity:.88}button:disabled{opacity:.5;cursor:wait}
+.btn-main{background:linear-gradient(135deg,var(--accent),#3b82f6);color:#fff}
+.btn-complete{background:linear-gradient(135deg,var(--green),#059669);color:#fff}
+.btn-delete{background:linear-gradient(135deg,var(--red),#dc2626);color:#fff}
+.btn-priority{background:linear-gradient(135deg,var(--gold),#d97706);color:#1a0e00}
+.btn-edit{background:linear-gradient(135deg,var(--accent2),#7c3aed);color:#fff}
+.btn-sm{padding:4px 11px;font-size:.72rem}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--border)}
+.lists-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.task-list{display:flex;flex-direction:column;gap:7px;max-height:420px;overflow-y:auto}
+.task-item{background:var(--glass);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:9px;padding:9px 11px}
+.task-priority{border-left-color:var(--gold)}.task-completed{border-left-color:rgba(120,120,140,.4);opacity:.55}.task-recurring{border-left-color:var(--indigo)}
+.task-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}
+.task-text{font-size:.88rem;font-weight:600;line-height:1.4}
+.task-meta{font-size:.7rem;color:var(--muted);text-align:right;white-space:nowrap}
+.task-remaining{font-size:.72rem;font-family:var(--fhud)}
+.task-buttons{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.task-empty{font-size:.82rem;color:var(--muted);text-align:center;padding:18px 0}
+.prog-track{height:3px;background:rgba(255,255,255,.07);border-radius:99px;margin-top:5px;overflow:hidden}
+.prog-track-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.recur-badge,.subj-tag{display:inline-flex;font-size:.66rem;border-radius:999px;padding:2px 8px}
+.recur-badge{color:var(--indigo);background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25)}
+.subj-tag{color:var(--cyan);background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.2)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(10,18,36,.95);border:1px solid var(--border);border-radius:var(--r);padding:12px 20px;font-size:.88rem;z-index:9990;transition:transform .3s,opacity .3s;opacity:0;display:flex;gap:10px;min-width:240px;max-width:380px}
+.toast.show{transform:translateX(-50%);opacity:1}
+/* AUTH */
+#auth-screen{position:fixed;inset:0;z-index:9500;background:rgba(7,11,18,.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+.auth-box{width:100%;max-width:380px}
+.auth-tabs{display:flex;gap:6px;margin:12px 0}
+.auth-tabs button{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--border);color:var(--muted)}
+.auth-tabs button.active{background:rgba(79,158,255,.2);color:var(--accent);border-color:var(--accent)}
+.auth-err{color:var(--red);font-size:.8rem;min-height:1.1em;margin-top:8px}
+.auth-info{color:var(--green);font-size:.8rem;margin-top:8px}
+.link{color:var(--accent);font-size:.78rem;cursor:pointer;background:none;padding:0;font-weight:400;text-decoration:underline}
+.code-input{text-align:center;letter-spacing:.5em;font-family:var(--fhud);font-size:1.3rem!important}
+@media(max-width:640px){
+.page{padding:14px 10px 70px}.clock-box{font-size:1.2rem;padding:7px 14px;min-width:130px}
+.tt-status-grid,.lists-grid{grid-template-columns:1fr}
+table.desktop-table{display:none!important}.mobile-cards{display:flex!important}
+.form-row-inline{flex-direction:column}.form-row-inline input,.form-row-inline select{width:100%}
+.task-top{flex-direction:column;gap:3px}.task-meta{text-align:left}.sync-badge{font-size:.52rem;top:7px;right:7px}}
+@media(min-width:641px){table.desktop-table{display:table!important}.mobile-cards{display:none!important}}
+</style>
+</head>
+<body>
+<div class="sync-badge" id="sync-badge"><div class="sync-dot"></div><span id="sync-text">เชื่อมต่อ...</span></div>
+<div class="toast" id="toast"><span id="toast-icon">🔔</span><span id="toast-msg"></span></div>
+<div id="recaptcha-box"></div>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="card auth-box">
+    <div class="card-title">SchoolOS · เข้าสู่ระบบ</div>
+    <div class="card-sub">ข้อมูลตารางเรียนและงานจะบันทึกไว้ในบัญชีของคุณ</div>
+    <div class="auth-tabs"><button id="tab-login" class="active" type="button">เข้าสู่ระบบ</button><button id="tab-register" type="button">สมัครสมาชิก</button></div>
+    <div class="form-stack" id="form-login">
+      <input type="email" id="l-email" placeholder="อีเมล" autocomplete="email"/>
+      <input type="password" id="l-pass" placeholder="รหัสผ่าน" autocomplete="current-password"/>
+      <button class="btn-main" id="btn-login" type="button">เข้าสู่ระบบ</button>
+      <button class="link" id="btn-forgot" type="button">ลืมรหัสผ่าน?</button>
+    </div>
+    <div class="form-stack hidden" id="form-register">
+      <input type="text" id="r-name" placeholder="ชื่อที่แสดง" autocomplete="name"/>
+      <input type="email" id="r-email" placeholder="อีเมล" autocomplete="email"/>
+      <input type="tel" id="r-phone" placeholder="เบอร์โทร (ไม่บังคับ) เช่น 0812345678" autocomplete="tel"/>
+      <input type="password" id="r-pass" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)" autocomplete="new-password"/>
+      <input type="password" id="r-pass2" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password"/>
+      <button class="btn-main" id="btn-register" type="button">สมัครสมาชิก</button>
+    </div>
+    <div class="form-stack hidden" id="form-mfa">
+      <div style="font-size:.85rem">🔐 ส่งรหัส 6 หลักไปที่ <b id="mfa-phone"></b> แล้ว</div>
+      <input type="text" id="mfa-code" class="code-input" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code"/>
+      <button class="btn-main" id="btn-mfa" type="button">ยืนยันรหัส</button>
+      <div class="form-row-inline"><button class="link" id="btn-mfa-resend" type="button">ส่งรหัสใหม่</button><button class="link" id="btn-mfa-cancel" type="button">ยกเลิก</button></div>
+    </div>
+    <div class="auth-err" id="auth-err"></div><div class="auth-info" id="auth-info"></div>
+  </div>
+</div>
+
+<!-- 2FA SETTINGS -->
+<div class="modal-overlay hidden" id="mfa-modal">
+  <div class="modal-box">
+    <div class="modal-title">🔐 ยืนยันตัวตน 2 ขั้นตอน (SMS)</div>
+    <div class="form-stack">
+      <div id="mfa-status" style="font-size:.85rem"></div>
+      <div class="form-stack" id="mfa-enroll-1">
+        <input type="tel" id="mfa-new-phone" placeholder="เบอร์โทร เช่น 0812345678"/>
+        <button class="btn-main" id="btn-mfa-send" type="button">ส่งรหัส SMS</button>
+      </div>
+      <div class="form-stack hidden" id="mfa-enroll-2">
+        <input type="text" id="mfa-enroll-code" class="code-input" inputmode="numeric" maxlength="6" placeholder="------"/>
+        <button class="btn-complete" id="btn-mfa-enroll" type="button">ยืนยันและเปิด 2FA</button>
+      </div>
+      <button class="btn-delete hidden" id="btn-mfa-off" type="button">ปิด 2FA</button>
+      <div class="auth-err" id="mfa-err"></div>
+    </div>
+    <div class="modal-actions"><button class="btn-ghost btn-sm" id="mfa-close" type="button">ปิด</button></div>
+  </div>
+</div>
+
+<!-- SUBJECT PICKER -->
+<div class="modal-overlay hidden" id="subject-modal">
+  <div class="modal-box">
+    <div class="modal-title">🔗 เชื่อมวิชากับงานนี้</div>
+    <div class="subject-list" id="subject-list-modal"></div>
+    <div class="modal-actions"><button class="btn-ghost btn-sm" id="modal-cancel" type="button">ยกเลิก</button><button class="btn-main btn-sm" id="modal-confirm" type="button">ยืนยัน</button></div>
+  </div>
+</div>
+
+<!-- CELL EDITOR -->
+<div class="modal-overlay hidden" id="cell-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="cell-title">แก้ไขคาบเรียน</div>
+    <div class="form-stack">
+      <input type="text" id="c-subject" placeholder="วิชา (เว้นว่าง = ไม่มีเรียน)"/>
+      <input type="text" id="c-teacher" placeholder="ครู"/>
+      <input type="text" id="c-room" placeholder="ห้อง"/>
+    </div>
+    <div class="modal-actions"><button class="btn-ghost btn-sm" id="c-clear" type="button">ล้าง</button><button class="btn-ghost btn-sm" id="c-cancel" type="button">ยกเลิก</button><button class="btn-main btn-sm" id="c-save" type="button">บันทึก</button></div>
+  </div>
+</div>
+
+<div class="page hidden" id="app">
+  <div class="userbar">
+    <span>👤 <span class="who" id="user-name"></span> <span id="mfa-badge" style="color:var(--muted);font-size:.75rem"></span></span>
+    <span class="acts">
+      <button class="btn-ghost btn-sm" id="btn-edit-sched" type="button">✏️ แก้ไขตาราง</button>
+      <button class="btn-ghost btn-sm hidden" id="btn-reset-sched" type="button">↺ ค่าเริ่มต้น</button>
+      <button class="btn-ghost btn-sm" id="btn-open-mfa" type="button">🔐 2FA</button>
+      <button class="btn-ghost btn-sm" id="btn-logout" type="button">ออกจากระบบ</button>
+    </span>
+  </div>
+  <div class="banner hidden" id="verify-banner"><span>📧 ยังไม่ได้ยืนยันอีเมล (ต้องยืนยันก่อนเปิด 2FA)</span><button class="btn-priority btn-sm" id="btn-resend-verify" type="button">ส่งลิงก์ยืนยันอีกครั้ง</button></div>
+
+  <div class="tt-header">
+    <h1>SCHOOLOS · ม.6/1 กลุ่ม 2 · ภาคเรียน 2/2569</h1>
+    <div class="clocks"><div class="clock-box" id="digital-clock">00:00:00</div><div class="clock-box countdown-box" id="countdown-clock">--:--</div></div>
+  </div>
+  <div class="tt-status-grid">
+    <div class="prog-block"><div class="prog-title">ช่วงเวลาปัจจุบัน</div><div class="prog-sub" id="cur-label">ขณะนี้ไม่มีคาบเรียน</div><div class="prog-bar"><div class="prog-fill" id="cur-prog"></div></div><div class="prog-eta" id="cur-eta"></div></div>
+    <div class="prog-block"><div class="prog-title">ถัดไป</div><div class="prog-sub" id="nxt-label">-</div><div class="prog-note" id="nxt-after" style="display:none">-</div><div class="prog-bar"><div class="prog-fill" id="nxt-prog"></div></div><div class="prog-eta" id="nxt-eta">เริ่มเวลา --:--</div></div>
+  </div>
+  <div class="current-subject-bar" id="cur-subject">ขณะนี้ไม่มีคาบเรียน</div>
+
+  <div class="table-wrapper" id="tt-wrap">
+    <table class="desktop-table"><thead id="tt-thead"></thead><tbody id="tt-tbody"></tbody></table>
+    <div class="mobile-cards" id="mobile-cards"></div>
+  </div>
+
+  <div class="section-divider"><div class="sd-line"></div><div class="sd-label">📋 Task Tracker · Firebase</div><div class="sd-line"></div></div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <div class="card-title">บันทึกงานการบ้าน</div>
+      <div class="card-sub">🟡 = งานปกติ · 🟣 = แจ้งเตือนซ้ำ · ดอทจะขึ้นเฉพาะวิชาที่เชื่อมไว้เท่านั้น (ไม่เชื่อมวิชา = ไม่มีดอท)</div>
+      <div class="form-stack">
+        <textarea id="task-text" placeholder="เช่น การบ้านเคมี หน้า 52 หรือ เตือนส่งรายงาน"></textarea>
+        <div class="form-row-inline"><input type="date" id="task-date"/><input type="time" id="task-time"/><button class="btn-main" id="add-task" type="button">＋ เพิ่มงาน</button></div>
+        <div><button type="button" class="subject-link-btn" id="link-subject-btn">🔗 เชื่อมวิชา (ไม่บังคับ)</button><span id="linked-subjects-preview" style="display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px"></span></div>
+        <div class="repeat-row"><span class="repeat-label">🔁 ซ้ำ:</span><button type="button" class="toggle-btn" id="repeat-toggle">ไม่ซ้ำ</button>
+          <div class="repeat-options" id="repeat-options"><select id="repeat-freq"><option value="daily">ทุกวัน</option><option value="weekly" selected>ทุกสัปดาห์</option><option value="monthly">ทุกเดือน</option><option value="specific">วันที่ระบุ</option></select></div></div>
+        <div class="specific-dates-wrap" id="specific-dates-wrap">
+          <div style="font-size:.78rem;color:var(--muted)">📅 เพิ่มวันที่ที่ต้องการแจ้งเตือน:</div>
+          <div class="date-chip-row" id="date-chips"></div>
+          <div class="add-date-row"><input type="date" id="specific-date-input"/><button type="button" class="btn-ghost btn-sm" id="add-specific-date">+ เพิ่ม</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="lists-grid">
+      <div class="card"><div class="card-title">งานที่ต้องทำ</div><div class="card-sub">⭐ สำคัญ + ใกล้กำหนดอยู่บนสุด</div><div id="pending-list" class="task-list"><div class="task-empty">กำลังโหลด...</div></div></div>
+      <div class="card"><div class="card-title">เสร็จแล้ว ✅</div><div class="card-sub">ลบอัตโนมัติหลัง 7 วัน (งานซ้ำจะรีเซ็ตเอง)</div><div id="completed-list" class="task-list"><div class="task-empty">กำลังโหลด...</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="task-popup" id="task-popup" style="display:none"><button class="task-popup-close" id="popup-close" type="button">✕</button><div class="task-popup-title" id="popup-title"></div><div id="popup-body"></div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAnalytics,isSupported} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,sendEmailVerification,sendPasswordResetEmail,multiFactor,getMultiFactorResolver,PhoneAuthProvider,PhoneMultiFactorGenerator,RecaptchaVerifier} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,onSnapshot,collection,addDoc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyAxFFNKJddOUkVbeGYgnsqbxZW7BvhF5lY",
+  authDomain:"timecue-5051a.firebaseapp.com",
+  projectId:"timecue-5051a",
+  storageBucket:"timecue-5051a.firebasestorage.app",
+  messagingSenderId:"507144008951",
+  appId:"1:507144008951:web:d35af09e4e88ed2371cff2",
+  measurementId:"G-PBNYBRZ3ZQ"
+};
+const app=initializeApp(firebaseConfig);
+isSupported().then(ok=>{if(ok)getAnalytics(app)}).catch(()=>{});
+const auth=getAuth(app); auth.languageCode='th';
+const db=getFirestore(app);
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setSync=(s,m)=>{$('sync-badge').className='sync-badge '+s;$('sync-text').textContent=m};
+let toastT;
+function showToast(msg,icon='🔔'){$('toast-msg').textContent=msg;$('toast-icon').textContent=icon;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),4500)}
+
+const ERR={'auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/invalid-login-credentials':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ไม่พบบัญชีนี้','auth/wrong-password':'รหัสผ่านไม่ถูกต้อง','auth/email-already-in-use':'อีเมลนี้ถูกใช้แล้ว','auth/weak-password':'รหัสผ่านอ่อนเกินไป (อย่างน้อย 6 ตัว)','auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง','auth/too-many-requests':'ลองบ่อยเกินไป กรุณารอสักครู่','auth/invalid-verification-code':'รหัส 6 หลักไม่ถูกต้อง','auth/code-expired':'รหัสหมดอายุ กรุณาขอรหัสใหม่','auth/requires-recent-login':'กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่ก่อนทำรายการนี้','auth/unverified-email':'ต้องยืนยันอีเมลก่อน (ส่งลิงก์ให้แล้ว กดลิงก์ในอีเมลแล้วลองใหม่)','auth/second-factor-already-in-use':'เบอร์นี้ถูกใช้เป็น 2FA แล้ว','auth/invalid-phone-number':'เบอร์โทรไม่ถูกต้อง','auth/operation-not-allowed':'ยังไม่ได้เปิดใช้ SMS 2FA ใน Firebase Console','auth/network-request-failed':'เชื่อมต่อเครือข่ายไม่ได้','permission-denied':'ไม่มีสิทธิ์เข้าถึงข้อมูล (ตรวจสอบ Firestore Rules)'};
+const errMsg=e=>ERR[e.code]||e.message||'เกิดข้อผิดพลาด';
+const normPhone=p=>{p=(p||'').replace(/[\s-]/g,'');if(p.startsWith('+'))return p;if(p.startsWith('0'))return '+66'+p.slice(1);return '+'+p};
+
+/* ══ TIMETABLE DATA ══ */
+const PERIODS=[[[8,30],[9,20]],[[9,20],[10,10]],[[10,20],[11,10]],[[11,10],[12,0]],[[12,0],[12,50]],[[12,50],[13,40]],[[13,50],[14,40]],[[14,40],[15,30]],[[15,30],[16,20]],[[16,0],[17,0]],[[17,20],[18,20]],[[18,20],[20,10]]].map(([s,e])=>({start:s,end:e}));
+const DAY_NAMES=['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์'];
+const LUNCH='พักกลางวัน';
+const c=(s,t='',r='')=>[s,t,r], L=c(LUNCH,'-','โรงอาหาร'), N=c('-','-','N/A'), E=c('','','');
+const DEFAULT_SCHED=[
+ [c('สังคม','กัลยภิญญ์','523'),c('English','เพียงขวัญ','337'),c('เคมี','สุนทรียา','415'),c('เคมี','สุนทรียา','415'),L,c('การงาน','ปริญวันธนานันต์','ฝึกงาน1'),N,N,E,E,E,E],
+ [c('เคมี','สุนทรียา','214'),c('ชีวะ','เจษฏา','214'),c('ดนตรี-นาฏศิลป์','ปภาวรินทร์','514'),c('ภาษาไทย','สุวัฒน์ ต๊ะสุ','635'),L,c('คณิตเพิ่ม','ณพัฒน์','233'),c('คณิตเพิ่ม','ณพัฒน์','233'),N,c('ประชุมสี'),E,E,E],
+ [c('ชีวะ','เจษฏา','424'),c('ชีวะ','เจษฏา','424'),c('ภาษาไทย','สุวัฒน์ ต๊ะสุ','635'),c('แนะแนว','ธรณิน','611'),L,c('ฟิสิกส์','ปองพล','434'),c('ฟิสิกส์','ปองพล','434'),N,E,E,E,E],
+ [c('คณิตเพิ่ม','ณพัฒน์','233'),c('คณิตเพิ่ม','ณพัฒน์','233'),c('พละ','วิมลณัฐ','อเนกประสงค์6'),c('สังคม','กัลยภิญญ์','523'),L,c('คณิตศาสตร์','ฉัตรณพัฒน์','233'),N,N,c('ซ่อมเสริม'),E,E,E],
+ [c('English Com','MA.Fabie(ft.Maria)','326'),c('คณิตศาสตร์','ฉัตรณพัฒน์','233'),c('ฟิสิกส์','ปองพล','434'),c('ฟิสิกส์','ปองพล','434'),L,c('English','เพียงขวัญ','337'),N,N,E,E,E,E]
+];
+let sched=JSON.parse(JSON.stringify(DEFAULT_SCHED)), editSched=false;
+const subj=(d,p)=>{const v=((sched[d]||[])[p]||[''])[0].trim();return v==='-'?'':v};
+const cellLabel=(d,p)=>{const x=(sched[d]||[])[p];if(!x||!subj(d,p))return '';return x.map(v=>String(v).trim()).filter(v=>v&&v!=='-'&&v!=='N/A').join(' ')};
+const pad2=v=>String(v).padStart(2,'0');
+const fmtHM=mf=>{const t=Math.floor(mf);return pad2(Math.floor(t/60))+':'+pad2(t%60)};
+const hmMin=([h,m])=>h*60+m;
+const pTime=i=>`${fmtHM(hmMin(PERIODS[i].start))}-${fmtHM(hmMin(PERIODS[i].end))}`;
+
+/* ══ STATE ══ */
+let user=null, tasks={}, unsubTasks=null, unsubUser=null;
+let editingId=null, repeatOn=false, specificDates=[], linkedSubjects=[], modalTmpSubs=[], editCell=null;
+
+/* ══ RENDER TIMETABLE ══ */
+$('tt-thead').innerHTML='<tr><th>วัน/เวลา</th>'+PERIODS.map(p=>`<th>${fmtHM(hmMin(p.start))}<br>${fmtHM(hmMin(p.end))}</th>`).join('')+'</tr>';
+function renderSchedule(){
+  const tb=$('tt-tbody'); tb.innerHTML='';
+  DAY_NAMES.forEach((name,d)=>{
+    const tr=document.createElement('tr'); tr.innerHTML=`<th class="x">${name}</th>`;
+    PERIODS.forEach((_,p)=>{
+      const td=document.createElement('td'); td.dataset.d=d; td.dataset.p=p;
+      const x=sched[d][p]; 
+      if(!subj(d,p)) td.textContent='-';
+      else td.innerHTML=x.map(v=>String(v).trim()).filter(v=>v).map(esc).join('<br>');
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  const mc=$('mobile-cards'); mc.innerHTML='';
+  DAY_NAMES.forEach((name,d)=>{
+    const card=document.createElement('div'); card.className='day-card'; card.dataset.d=d;
+    card.innerHTML=`<div class="day-card-header">วัน${name}</div>`;
+    PERIODS.forEach((_,p)=>{
+      const x=sched[d][p], s=subj(d,p);
+      const row=document.createElement('div'); row.className='period-row'; row.dataset.d=d; row.dataset.p=p;
+      const cls=!s?' empty-cell':(s===LUNCH?' lunch-cell':'');
+      let inner=!s?'—':s===LUNCH?'🍱 พักกลางวัน · โรงอาหาร':(x[1]&&x[1]!=='-'?`<strong>${esc(s)}</strong><br><small>${esc(x[1])}${x[2]&&x[2]!=='N/A'?' · ห้อง '+esc(x[2]):''}</small>`:esc(s));
+      row.innerHTML=`<div class="period-time">${pTime(p).replace('-','<br>')}</div><div class="period-subject${cls}"><span>${inner}</span><div class="mob-dot-wrap" data-d="${d}" data-p="${p}"></div></div>`;
+      card.appendChild(row);
+    });
+    mc.appendChild(card);
+  });
+  $('tt-wrap').classList.toggle('editing',editSched);
+  updateTaskDots(); ttTick();
+}
+function getAllSubjects(){
+  const set=new Set();
+  sched.forEach((_,d)=>PERIODS.forEach((__,p)=>{const s=subj(d,p);if(s&&s!==LUNCH)set.add(s)}));
+  return [...set].sort();
+}
+async function saveSched(){
+  setSync('syncing','กำลังบันทึก...');
+  try{await setDoc(doc(db,'users',user.uid),{schedule:JSON.stringify(sched)},{merge:true});setSync('synced','ซิงค์แล้ว ☁️')}
+  catch(e){setSync('error','บันทึกไม่ได้ ⚠️');showToast(errMsg(e),'⚠️')}
+}
+/* schedule edit */
+$('btn-edit-sched').onclick=()=>{editSched=!editSched;$('btn-edit-sched').textContent=editSched?'✅ เสร็จสิ้น':'✏️ แก้ไขตาราง';$('btn-reset-sched').classList.toggle('hidden',!editSched);$('tt-wrap').classList.toggle('editing',editSched);if(editSched)showToast('แตะที่ช่องในตารางเพื่อแก้ไข','✏️')};
+$('btn-reset-sched').onclick=()=>{if(confirm('รีเซ็ตตารางเป็นค่าเริ่มต้น?')){sched=JSON.parse(JSON.stringify(DEFAULT_SCHED));renderSchedule();saveSched()}};
+$('tt-wrap').addEventListener('click',e=>{
+  if(!editSched||e.target.classList.contains('task-dot')||e.target.classList.contains('mob-task-dot'))return;
+  const el=e.target.closest('td[data-p],.period-row[data-p]'); if(!el)return;
+  const d=+el.dataset.d,p=+el.dataset.p; editCell={d,p};
+  const x=sched[d][p]||['','',''];
+  $('cell-title').textContent=`${DAY_NAMES[d]} · ${pTime(p)}`;
+  $('c-subject').value=x[0]==='-'?'':x[0]; $('c-teacher').value=x[1]==='-'?'':x[1]; $('c-room').value=x[2]==='N/A'?'':x[2];
+  $('cell-modal').classList.remove('hidden');
+});
+$('c-cancel').onclick=()=>$('cell-modal').classList.add('hidden');
+$('c-clear').onclick=()=>{$('c-subject').value=$('c-teacher').value=$('c-room').value=''};
+$('c-save').onclick=()=>{
+  sched[editCell.d][editCell.p]=[$('c-subject').value.trim(),$('c-teacher').value.trim(),$('c-room').value.trim()];
+  $('cell-modal').classList.add('hidden'); renderSchedule(); saveSched();
+};
+
+/* ══ TASK DOTS (only linked subjects) ══ */
+const popup=$('task-popup');
+$('popup-close').onclick=()=>popup.style.display='none';
+document.addEventListener('click',e=>{if(!popup.contains(e.target)&&!e.target.classList.contains('task-dot')&&!e.target.classList.contains('mob-task-dot'))popup.style.display='none'});
+function showPopup(anchor,name,isRecur){
+  const rel=Object.values(tasks).filter(t=>!t.completed&&(t.subjects||[]).includes(name)&&(!!t.recurring)===isRecur).sort((a,b)=>new Date(a.due)-new Date(b.due));
+  $('popup-title').textContent=(isRecur?'🟣 แจ้งเตือนซ้ำ · ':'🟡 งาน · ')+name;
+  const body=$('popup-body'); body.innerHTML='';
+  if(!rel.length)body.innerHTML='<div class="task-empty">ไม่มีงานค้างอยู่</div>';
+  rel.slice(0,6).forEach(t=>{const d=new Date(t.due),ms=d-Date.now();const it=document.createElement('div');it.className='task-popup-item';it.innerHTML=`<div>${t.priority?'⭐ ':''}${esc(t.text)}</div><div class="tpi-due" style="color:${remColor(ms)}">${fmtRemaining(ms)} · กำหนด ${fmtDue(d)}</div>`;body.appendChild(it)});
+  popup.style.display='block';
+  const r=anchor.getBoundingClientRect();
+  let left=r.left+window.scrollX; if(left+300>window.innerWidth)left=window.innerWidth-305; if(left<4)left=4;
+  popup.style.top=(r.bottom+6+window.scrollY)+'px'; popup.style.left=left+'px';
+}
+function updateTaskDots(){
+  document.querySelectorAll('.task-dot,.mob-task-dot').forEach(x=>x.remove());
+  const pending=Object.values(tasks).filter(t=>!t.completed&&(t.subjects||[]).length);
+  const map={};
+  pending.forEach(t=>{
+    const isR=!!t.recurring;
+    sched.forEach((_,d)=>PERIODS.forEach((__,p)=>{
+      const s=subj(d,p); if(!s||!t.subjects.includes(s))return;
+      const k=d+'-'+p; map[k]=map[k]||{}; map[k][isR?'r':'t']=true;
+    }));
+  });
+  Object.entries(map).forEach(([k,info])=>{
+    const [d,p]=k.split('-').map(Number), name=subj(d,p);
+    const td=document.querySelector(`#tt-tbody td[data-d="${d}"][data-p="${p}"]`);
+    const wrap=document.querySelector(`.mob-dot-wrap[data-d="${d}"][data-p="${p}"]`);
+    [['t','dot-task',false],['r','dot-recur',true]].forEach(([key,cls,isR])=>{
+      if(!info[key])return;
+      if(td){const dot=document.createElement('div');dot.className='task-dot '+cls;dot.title='คลิกดูงาน';td.appendChild(dot);dot.onclick=e=>{e.stopPropagation();showPopup(dot,name,isR)}}
+      if(wrap){const m=document.createElement('div');m.className='mob-task-dot '+cls;wrap.appendChild(m);m.onclick=e=>{e.stopPropagation();showPopup(m,name,isR)}}
+    });
+  });
+}
+
+/* ══ SUBJECT MODAL ══ */
+$('link-subject-btn').onclick=()=>{
+  modalTmpSubs=[...linkedSubjects]; const list=$('subject-list-modal'); list.innerHTML='';
+  getAllSubjects().forEach(s=>{
+    const l=document.createElement('label'); l.className='subject-opt';
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.style.width='auto'; cb.checked=modalTmpSubs.includes(s);
+    cb.onchange=()=>{modalTmpSubs=cb.checked?[...new Set([...modalTmpSubs,s])]:modalTmpSubs.filter(x=>x!==s)};
+    l.appendChild(cb); l.appendChild(document.createTextNode(s)); list.appendChild(l);
+  });
+  $('subject-modal').classList.remove('hidden');
+};
+$('modal-cancel').onclick=()=>$('subject-modal').classList.add('hidden');
+$('modal-confirm').onclick=()=>{linkedSubjects=modalTmpSubs;renderSubjectPreview();$('subject-modal').classList.add('hidden')};
+function renderSubjectPreview(){
+  const p=$('linked-subjects-preview'); p.innerHTML='';
+  linkedSubjects.forEach(s=>{const t=document.createElement('span');t.className='subj-tag';t.textContent=s;p.appendChild(t)});
+  $('link-subject-btn').classList.toggle('has-subs',linkedSubjects.length>0);
+  $('link-subject-btn').textContent=linkedSubjects.length?`🔗 ${linkedSubjects.length} วิชา`:'🔗 เชื่อมวิชา (ไม่บังคับ)';
+}
+
+/* ══ REPEAT ══ */
+$('repeat-toggle').onclick=()=>{
+  repeatOn=!repeatOn; $('repeat-toggle').textContent=repeatOn?'🔁 ซ้ำ':'ไม่ซ้ำ';
+  $('repeat-toggle').classList.toggle('active',repeatOn); $('repeat-options').classList.toggle('visible',repeatOn);
+  if(!repeatOn){$('specific-dates-wrap').classList.remove('visible');specificDates=[];renderDateChips()}
+};
+$('repeat-freq').onchange=()=>{const sp=$('repeat-freq').value==='specific';$('specific-dates-wrap').classList.toggle('visible',sp);if(!sp){specificDates=[];renderDateChips()}};
+$('add-specific-date').onclick=()=>{const v=$('specific-date-input').value;if(!v||specificDates.includes(v))return;specificDates.push(v);specificDates.sort();renderDateChips();$('specific-date-input').value=''};
+function renderDateChips(){
+  const row=$('date-chips'); row.innerHTML='';
+  specificDates.forEach(d=>{const ch=document.createElement('span');ch.className='date-chip';ch.innerHTML=`${esc(d)}<span class="rm">✕</span>`;ch.querySelector('.rm').onclick=()=>{specificDates=specificDates.filter(x=>x!==d);renderDateChips()};row.appendChild(ch)});
+}
+function resetForm(){
+  $('task-text').value=''; repeatOn=false; specificDates=[]; linkedSubjects=[]; editingId=null;
+  $('repeat-toggle').textContent='ไม่ซ้ำ'; $('repeat-toggle').classList.remove('active');
+  $('repeat-options').classList.remove('visible'); $('specific-dates-wrap').classList.remove('visible');
+  renderDateChips(); renderSubjectPreview(); $('add-task').textContent='＋ เพิ่มงาน'; $('add-task').className='btn-main';
+}
+
+/* ══ UTILS ══ */
+function fmtDue(d){return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}น.`}
+function fmtRemaining(ms){const sign=ms>=0,tm=Math.floor(Math.abs(ms)/60000),d=Math.floor(tm/1440),h=Math.floor(tm%1440/60),m=tm%60;let s='';if(d)s+=`${d}ว `;if(h)s+=`${h}ชม `;s+=`${m}น`;return sign?`⏱ เหลือ ${s.trim()}`:`🔴 เลย ${s.trim()}`}
+function remColor(ms){return ms<86400000?'var(--red)':ms<3*86400000?'var(--gold)':'var(--accent)'}
+function makeDue(d,t){if(!d||!t)return null;const dt=new Date(`${d}T${t}:00`);return isNaN(dt)?null:dt}
+function advanceDue(iso,f){const d=new Date(iso);if(f==='daily')d.setDate(d.getDate()+1);if(f==='weekly')d.setDate(d.getDate()+7);if(f==='monthly')d.setMonth(d.getMonth()+1);return d.toISOString()}
+const FREQ_LABEL={daily:'ทุกวัน',weekly:'ทุกสัปดาห์',monthly:'ทุกเดือน',specific:'วันที่ระบุ'};
+function nextRecurDue(t){
+  if(t.recurFreq==='specific'&&t.specificDates?.length){
+    const today=new Date().toISOString().slice(0,10),nxt=t.specificDates.find(d=>d>today);
+    if(!nxt)return null; return new Date(`${nxt}T${pad2(new Date(t.due).getHours())}:${pad2(new Date(t.due).getMinutes())}`).toISOString();
+  }
+  return advanceDue(t.due,t.recurFreq);
+}
+const tdoc=id=>doc(db,'users',user.uid,'tasks',id);
+
+/* ══ RENDER TASKS ══ */
+function render(){
+  const arr=Object.entries(tasks).map(([key,v])=>({...v,key}));
+  const pending=arr.filter(t=>!t.completed).sort((a,b)=>(b.priority?1:0)-(a.priority?1:0)||new Date(a.due)-new Date(b.due));
+  const done=arr.filter(t=>t.completed).sort((a,b)=>(b.completedAt||0)-(a.completedAt||0));
+  const pl=$('pending-list'),cl=$('completed-list'); pl.innerHTML='';cl.innerHTML='';
+  if(!pending.length)pl.innerHTML='<div class="task-empty">ยังไม่มีงานที่ต้องทำ 🎉</div>';
+  if(!done.length)cl.innerHTML='<div class="task-empty">ยังไม่มีงานที่เสร็จ</div>';
+  pending.forEach(t=>pl.appendChild(makeTaskEl(t,false))); done.forEach(t=>cl.appendChild(makeTaskEl(t,true)));
+  updateTaskDots();
+}
+function makeTaskEl(task,done){
+  const due=new Date(task.due),ms=due-Date.now(),el=document.createElement('div');
+  el.className='task-item'+(done?' task-completed':task.recurring?' task-recurring':task.priority?' task-priority':'');
+  const top=document.createElement('div');top.className='task-top';
+  const txt=document.createElement('div');txt.className='task-text';
+  txt.textContent=(task.priority&&!done?'⭐ ':'')+(task.recurring?'🔁 ':'')+task.text;
+  if(done&&!task.recurring)txt.style.textDecoration='line-through';
+  const meta=document.createElement('div');meta.className='task-meta';meta.innerHTML=`กำหนด:<br>${fmtDue(due)}`;
+  top.append(txt,meta);
+  const rem=document.createElement('div');rem.className='task-remaining';rem.id=`tr-${task.key}`;
+  if(!done){rem.textContent=fmtRemaining(ms);rem.style.color=remColor(ms)}else{rem.textContent=task.recurring?'✅ รอบนี้เสร็จ':'✅ เสร็จแล้ว';rem.style.color='var(--green)'}
+  const track=document.createElement('div');track.className='prog-track';
+  const fill=document.createElement('div');fill.className='prog-track-fill';
+  if(!done){const total=due-new Date(task.createdAt),el2=Date.now()-new Date(task.createdAt);fill.style.width=total>0?Math.min(100,Math.max(0,el2/total*100))+'%':'0%';if(ms<0)fill.style.background='var(--red)';else if(ms<86400000)fill.style.background='linear-gradient(90deg,var(--gold),var(--red))'}
+  else{fill.style.width='100%';fill.style.background=task.recurring?'var(--indigo)':'var(--green)'}
+  track.appendChild(fill);
+  const btns=document.createElement('div');btns.className='task-buttons';
+  if(!done)btns.innerHTML=`<button class="btn-priority btn-sm" data-key="${task.key}" data-action="priority">${task.priority?'★ ยกเลิก':'⭐ สำคัญ'}</button><button class="btn-edit btn-sm" data-key="${task.key}" data-action="edit">✏️ แก้ไข</button><button class="btn-complete btn-sm" data-key="${task.key}" data-action="complete">${task.recurring?'✅ รอบนี้เสร็จ':'✅ เสร็จ'}</button>`;
+  btns.innerHTML+=`<button class="btn-delete btn-sm" data-key="${task.key}" data-action="delete">🗑 ลบ</button>`;
+  el.append(top,rem);
+  const brow=document.createElement('div');brow.style.cssText='display:flex;flex-wrap:wrap;gap:4px;margin-top:3px';
+  if(task.recurring){const rb=document.createElement('span');rb.className='recur-badge';let l=FREQ_LABEL[task.recurFreq]||task.recurFreq;if(task.recurFreq==='specific'&&task.specificDates?.length)l=`วันที่ระบุ (${task.specificDates.length})`;rb.textContent='🔁 '+l;brow.appendChild(rb)}
+  (task.subjects||[]).forEach(s=>{const t=document.createElement('span');t.className='subj-tag';t.textContent=s;brow.appendChild(t)});
+  if(brow.children.length)el.appendChild(brow);
+  el.append(track,btns); return el;
+}
+
+/* ══ RECURRING / TIMERS ══ */
+function checkRecurring(){
+  Object.entries(tasks).forEach(([key,t])=>{
+    if(!t.recurring||t.completed||Date.now()<=new Date(t.due).getTime())return;
+    const nd=nextRecurDue(t); if(!nd)return;
+    updateDoc(tdoc(key),{due:nd,completed:false,completedAt:null,_warned:false}).catch(()=>{});
+    showToast(`🔁 ${t.text} — รอบถัดไป: ${fmtDue(new Date(nd))}`,'🔁');
+  });
+}
+setInterval(()=>{
+  if(!user)return;
+  Object.entries(tasks).forEach(([key,t])=>{
+    if(t.completed)return; const ms=new Date(t.due)-Date.now(),rem=$(`tr-${key}`);
+    if(rem){rem.textContent=fmtRemaining(ms);rem.style.color=remColor(ms)}
+    if(ms>0&&ms<300000&&!t._warned){showToast(`⏰ ${t.text} — ${fmtRemaining(ms)}`,'⏰');updateDoc(tdoc(key),{_warned:true}).catch(()=>{})}
+  });
+  checkRecurring();
+},30000);
+
+/* ══ ADD / EDIT / ACTIONS ══ */
+$('add-task').onclick=async()=>{
+  const text=$('task-text').value.trim(), due=makeDue($('task-date').value,$('task-time').value), freq=$('repeat-freq').value;
+  if(!text)return alert('กรุณาพิมพ์รายละเอียดงาน');
+  if(!due)return alert('กรุณาเลือกวันและเวลาส่งให้ครบ');
+  if(repeatOn&&freq==='specific'&&!specificDates.length)return alert('กรุณาเพิ่มวันที่อย่างน้อย 1 วัน');
+  setSync('syncing','กำลังบันทึก...');
+  const payload={text,due:due.toISOString(),completed:false,completedAt:null,priority:false,recurring:repeatOn,recurFreq:repeatOn?freq:null,specificDates:repeatOn&&freq==='specific'?specificDates:[],subjects:linkedSubjects,_warned:false};
+  try{
+    if(editingId){const old=tasks[editingId]||{};await updateDoc(tdoc(editingId),{...payload,priority:!!old.priority})}
+    else await addDoc(collection(db,'users',user.uid,'tasks'),{...payload,createdAt:Date.now()});
+    resetForm();
+  }catch(e){setSync('error','บันทึกไม่ได้ ⚠️');showToast(errMsg(e),'⚠️')}
+};
+async function handleClick(e){
+  const btn=e.target.closest('button[data-action]'); if(!btn)return;
+  const {key,action}=btn.dataset,t=tasks[key]; if(!t)return;
+  setSync('syncing','กำลังบันทึก...');
+  try{
+    if(action==='delete')await deleteDoc(tdoc(key));
+    if(action==='priority')await updateDoc(tdoc(key),{priority:!t.priority});
+    if(action==='complete'){
+      if(t.recurring){
+        const nd=nextRecurDue(t);
+        await updateDoc(tdoc(key),{completed:true,completedAt:Date.now()});
+        if(nd){setTimeout(()=>updateDoc(tdoc(key),{due:nd,completed:false,completedAt:null,_warned:false}).catch(()=>{}),1500);showToast(`✅ ${t.text} · รอบถัดไป: ${fmtDue(new Date(nd))}`,'🔁')}
+      }else await updateDoc(tdoc(key),{completed:true,completedAt:Date.now()});
+    }
+    if(action==='edit'){
+      const d=new Date(t.due);
+      $('task-text').value=t.text; $('task-date').value=`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; $('task-time').value=`${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      linkedSubjects=[...(t.subjects||[])]; renderSubjectPreview(); editingId=key;
+      $('add-task').textContent='💾 บันทึกการแก้ไข'; $('add-task').className='btn-edit';
+      repeatOn=!!t.recurring; $('repeat-toggle').textContent=repeatOn?'🔁 ซ้ำ':'ไม่ซ้ำ'; $('repeat-toggle').classList.toggle('active',repeatOn); $('repeat-options').classList.toggle('visible',repeatOn);
+      if(repeatOn){$('repeat-freq').value=t.recurFreq||'weekly';if(t.recurFreq==='specific'){specificDates=[...(t.specificDates||[])];renderDateChips();$('specific-dates-wrap').classList.add('visible')}}
+      window.scrollTo({top:document.body.scrollHeight*0.3,behavior:'smooth'});
+    }
+    setSync('synced','ซิงค์แล้ว ☁️');
+  }catch(err){setSync('error','บันทึกไม่ได้ ⚠️');showToast(errMsg(err),'⚠️')}
+}
+$('pending-list').onclick=handleClick; $('completed-list').onclick=handleClick;
+
+/* ══ CLOCK ══ */
+const PSEC=600, lerp=(a,b,t)=>a+(b-a)*t;
+const fmtMS=sec=>{const s=Math.max(0,Math.ceil(sec));return pad2(Math.floor(s/60))+':'+pad2(s%60)};
+const cdrColor=sec=>{const t=1-Math.min(Math.max(sec,0),PSEC)/PSEC;return `rgb(${Math.round(lerp(34,248,t))},${Math.round(lerp(211,113,t))},${Math.round(lerp(238,113,t))})`};
+function buildSegs(d){
+  const segs=[];
+  PERIODS.forEach((per,i)=>{
+    const s=hmMin(per.start),e=hmMin(per.end),label=cellLabel(d,i)||'ว่าง';
+    segs.push({type:subj(d,i)===LUNCH?'lunch':'class',start:s,end:e,label});
+    if(i<PERIODS.length-1){const ns=hmMin(PERIODS[i+1].start);if(e<ns)segs.push({type:'break',start:e,end:ns,label:'พักระยะสั้น'})}
+  });
+  return segs.sort((a,b)=>a.start-b.start);
+}
+function ttTick(){
+  const now=new Date(),h=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
+  $('digital-clock').textContent=[h,m,s].map(pad2).join(':');
+  const dayIdx=now.getDay(),cdr=$('countdown-clock');
+  document.querySelectorAll('td.highlighted').forEach(x=>x.classList.remove('highlighted'));
+  document.querySelectorAll('.highlighted-row').forEach(x=>x.classList.remove('highlighted-row'));
+  if(dayIdx===0||dayIdx===6){
+    $('cur-subject').textContent='วันหยุด 🎉';$('cur-label').textContent='วันหยุด';$('cur-prog').style.width='0%';$('cur-eta').textContent='';
+    cdr.textContent='--:--';cdr.style.color='var(--red)';cdr.style.boxShadow='';cdr.classList.remove('blink');
+    $('nxt-label').textContent='-';$('nxt-after').style.display='none';$('nxt-eta').textContent='เริ่มเวลา --:--';$('nxt-prog').style.width='0%'; return;
+  }
+  const d=dayIdx-1,segs=buildSegs(d),nowMin=h*60+m+s/60;
+  const idx=segs.findIndex(x=>nowMin>=x.start&&nowMin<x.end);
+  if(idx===-1){$('cur-label').textContent='ขณะนี้ไม่มีคาบเรียน';$('cur-prog').style.width='0%';$('cur-eta').textContent='';$('cur-subject').textContent='ขณะนี้ไม่มีคาบเรียน'}
+  else{
+    const cur=segs[idx],dur=cur.end-cur.start,el=Math.max(0,nowMin-cur.start),rm=Math.max(0,cur.end-nowMin);
+    $('cur-prog').style.width=Math.min(100,el/dur*100)+'%'; $('cur-eta').textContent=`เหลือ ${fmtMS(rm*60)} (สิ้นสุด ${fmtHM(cur.end)})`;
+    if(cur.type==='lunch'){$('cur-label').textContent='พักกลางวัน 🍱';$('cur-subject').textContent='🍱 พักกลางวัน'}
+    else if(cur.type==='break'){$('cur-label').textContent='พักระยะสั้น';$('cur-subject').textContent='พักระยะสั้น'}
+    else{
+      $('cur-label').textContent=`คาบปัจจุบัน: ${cur.label}`;$('cur-subject').textContent='ขณะนี้เรียน: '+cur.label;
+      const p=PERIODS.findIndex(x=>hmMin(x.start)===cur.start&&hmMin(x.end)===cur.end);
+      if(p>-1){
+        const td=document.querySelector(`#tt-tbody td[data-d="${d}"][data-p="${p}"]`);if(td)td.classList.add('highlighted');
+        const row=document.querySelector(`.period-row[data-d="${d}"][data-p="${p}"]`);if(row)row.classList.add('highlighted-row');
+      }
+    }
+  }
+  const ui=segs.findIndex(x=>nowMin<x.start),next=ui!==-1?segs[ui]:null;
+  $('nxt-label').textContent=next?(next.type==='lunch'?'ถัดไป: พักกลางวัน':next.type==='break'?'ถัดไป: พักระยะสั้น':`ถัดไป: ${next.label}`):'-';
+  $('nxt-after').style.display='none';
+  if(next){
+    $('nxt-eta').textContent=`เริ่มเวลา ${fmtHM(next.start)}`;
+    if(next.type==='break'&&ui+1<segs.length){$('nxt-after').style.display='';$('nxt-after').textContent=`หลังจากนั้น: ${segs[ui+1].label}`}
+    const diff=Math.max(0,(next.start-nowMin)*60);
+    $('nxt-prog').style.width=diff>PSEC?'0%':Math.min(100,(PSEC-diff)/PSEC*100)+'%';
+    if(diff===0){cdr.textContent='00:00';cdr.classList.add('blink')}
+    else if(diff>PSEC){cdr.textContent='--:--';cdr.style.color='var(--red)';cdr.style.boxShadow='';cdr.classList.remove('blink')}
+    else{cdr.textContent=fmtMS(diff);const col=cdrColor(diff);cdr.style.color=col;cdr.style.boxShadow=`0 0 18px ${col.replace('rgb','rgba').replace(')',',0.7)')}`;cdr.classList.toggle('blink',diff<=30)}
+  }else{$('nxt-eta').textContent='เริ่มเวลา --:--';$('nxt-prog').style.width='0%';cdr.textContent='--:--';cdr.style.color='var(--red)';cdr.style.boxShadow='';cdr.classList.remove('blink')}
+}
+setInterval(ttTick,1000);
+
+/* ══ AUTH UI ══ */
+const authErr=m=>{$('auth-err').textContent=m||'';$('auth-info').textContent=''};
+const authInfo=m=>{$('auth-info').textContent=m||'';$('auth-err').textContent=''};
+function showForm(which){['login','register','mfa'].forEach(f=>$('form-'+f).classList.toggle('hidden',f!==which));$('tab-login').classList.toggle('active',which==='login');$('tab-register').classList.toggle('active',which==='register');document.querySelector('.auth-tabs').classList.toggle('hidden',which==='mfa');authErr('')}
+$('tab-login').onclick=()=>showForm('login'); $('tab-register').onclick=()=>showForm('register');
+const busy=(btn,on)=>{btn.disabled=on};
+
+let rv=null;
+function newVerifier(){if(rv){try{rv.clear()}catch{}}$('recaptcha-box').innerHTML='';rv=new RecaptchaVerifier(auth,'recaptcha-box',{size:'invisible'});return rv}
+
+$('btn-register').onclick=async()=>{
+  const name=$('r-name').value.trim(),email=$('r-email').value.trim(),pass=$('r-pass').value;
+  if(!name)return authErr('กรุณากรอกชื่อที่แสดง');
+  if(pass!==$('r-pass2').value)return authErr('รหัสผ่านไม่ตรงกัน');
+  busy($('btn-register'),true);
+  try{
+    const cred=await createUserWithEmailAndPassword(auth,email,pass);
+    await updateProfile(cred.user,{displayName:name});
+    await setDoc(doc(db,'users',cred.user.uid),{name,email,phone:$('r-phone').value.trim(),createdAt:Date.now()},{merge:true});
+    sendEmailVerification(cred.user).catch(()=>{});
+    $('user-name').textContent=name;
+  }catch(e){authErr(errMsg(e))}
+  busy($('btn-register'),false);
+};
+
+let mfaResolver=null,mfaVerId=null;
+async function sendLoginSms(){
+  const hint=mfaResolver.hints[0];
+  mfaVerId=await new PhoneAuthProvider(auth).verifyPhoneNumber({multiFactorHint:hint,session:mfaResolver.session},newVerifier());
+  $('mfa-phone').textContent=hint.phoneNumber||'เบอร์ที่ลงทะเบียน';
+}
+$('btn-login').onclick=async()=>{
+  busy($('btn-login'),true);
+  try{await signInWithEmailAndPassword(auth,$('l-email').value.trim(),$('l-pass').value)}
+  catch(e){
+    if(e.code==='auth/multi-factor-auth-required'){
+      try{mfaResolver=getMultiFactorResolver(auth,e);await sendLoginSms();showForm('mfa');authInfo('ส่ง SMS แล้ว');$('mfa-code').focus()}
+      catch(e2){authErr(errMsg(e2))}
+    }else authErr(errMsg(e));
+  }
+  busy($('btn-login'),false);
+};
+$('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('btn-login').click()});
+$('btn-mfa').onclick=async()=>{
+  const code=$('mfa-code').value.trim(); if(code.length!==6)return authErr('กรอกรหัส 6 หลัก');
+  busy($('btn-mfa'),true);
+  try{
+    const cred=PhoneAuthProvider.credential(mfaVerId,code);
+    await mfaResolver.resolveSignIn(PhoneMultiFactorGenerator.assertion(cred));
+    mfaResolver=null;$('mfa-code').value='';
+  }catch(e){authErr(errMsg(e))}
+  busy($('btn-mfa'),false);
+};
+$('mfa-code').addEventListener('keydown',e=>{if(e.key==='Enter')$('btn-mfa').click()});
+$('btn-mfa-resend').onclick=async()=>{try{await sendLoginSms();authInfo('ส่งรหัสใหม่แล้ว')}catch(e){authErr(errMsg(e))}};
+$('btn-mfa-cancel').onclick=()=>{mfaResolver=null;showForm('login')};
+$('btn-forgot').onclick=async()=>{
+  const email=$('l-email').value.trim(); if(!email)return authErr('กรอกอีเมลก่อน แล้วกด "ลืมรหัสผ่าน"');
+  try{await sendPasswordResetEmail(auth,email);authInfo('ส่งลิงก์รีเซ็ตรหัสผ่านไปที่อีเมลแล้ว')}catch(e){authErr(errMsg(e))}
+};
+$('btn-logout').onclick=()=>signOut(auth);
+$('btn-resend-verify').onclick=async()=>{try{await sendEmailVerification(auth.currentUser);showToast('ส่งลิงก์ยืนยันแล้ว','📧')}catch(e){showToast(errMsg(e),'⚠️')}};
+
+/* ══ 2FA ENROLL ══ */
+let enrollVerId=null;
+const mfaErr=m=>$('mfa-err').textContent=m||'';
+function refreshMfaUI(){
+  const f=user?multiFactor(user).enrolledFactors:[], on=f.length>0;
+  $('mfa-badge').textContent=on?'· 🔐 2FA เปิดอยู่':'';
+  $('mfa-status').textContent=on?`✅ เปิดอยู่ · ${f[0].phoneNumber||'SMS'} — ครั้งต่อไปที่ล็อกอินจะมีการส่งรหัส 6 หลักทาง SMS`:'ยังไม่ได้เปิด — เปิดแล้วทุกครั้งที่ล็อกอินจะต้องกรอกรหัส 6 หลักที่ส่งทาง SMS';
+  $('mfa-enroll-1').classList.toggle('hidden',on); $('mfa-enroll-2').classList.add('hidden'); $('btn-mfa-off').classList.toggle('hidden',!on);
+}
+$('btn-open-mfa').onclick=()=>{mfaErr('');refreshMfaUI();$('mfa-modal').classList.remove('hidden')};
+$('mfa-close').onclick=()=>$('mfa-modal').classList.add('hidden');
+$('btn-mfa-send').onclick=async()=>{
+  mfaErr(''); const phone=normPhone($('mfa-new-phone').value); if(phone.length<10)return mfaErr('กรอกเบอร์โทรให้ถูกต้อง');
+  busy($('btn-mfa-send'),true);
+  try{
+    const session=await multiFactor(user).getSession();
+    enrollVerId=await new PhoneAuthProvider(auth).verifyPhoneNumber({phoneNumber:phone,session},newVerifier());
+    $('mfa-enroll-2').classList.remove('hidden'); $('mfa-enroll-code').focus();
+  }catch(e){
+    if(e.code==='auth/unverified-email'){sendEmailVerification(user).catch(()=>{})}
+    mfaErr(errMsg(e));
+  }
+  busy($('btn-mfa-send'),false);
+};
+$('btn-mfa-enroll').onclick=async()=>{
+  const code=$('mfa-enroll-code').value.trim(); if(code.length!==6)return mfaErr('กรอกรหัส 6 หลัก');
+  busy($('btn-mfa-enroll'),true);
+  try{
+    const cred=PhoneAuthProvider.credential(enrollVerId,code);
+    await multiFactor(user).enroll(PhoneMultiFactorGenerator.assertion(cred),'โทรศัพท์');
+    refreshMfaUI(); showToast('เปิดใช้ 2FA แล้ว','🔐'); $('mfa-modal').classList.add('hidden');
+  }catch(e){mfaErr(errMsg(e))}
+  busy($('btn-mfa-enroll'),false);
+};
+$('btn-mfa-off').onclick=async()=>{
+  if(!confirm('ปิด 2FA?'))return;
+  try{const f=multiFactor(user).enrolledFactors[0];await multiFactor(user).unenroll(f);refreshMfaUI();showToast('ปิด 2FA แล้ว','🔓')}
+  catch(e){mfaErr(errMsg(e))}
+};
+
+/* ══ SESSION ══ */
+onAuthStateChanged(auth,u=>{
+  unsubTasks&&unsubTasks(); unsubUser&&unsubUser(); unsubTasks=unsubUser=null;
+  user=u;
+  if(!u){
+    tasks={}; sched=JSON.parse(JSON.stringify(DEFAULT_SCHED)); editSched=false;
+    $('app').classList.add('hidden'); $('auth-screen').classList.remove('hidden'); showForm('login'); setSync('','ยังไม่ได้เข้าสู่ระบบ'); return;
+  }
+  $('auth-screen').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('user-name').textContent=u.displayName||u.email;
+  $('verify-banner').classList.toggle('hidden',u.emailVerified);
+  refreshMfaUI(); setSync('syncing','เชื่อมต่อ...'); renderSchedule();
+  unsubUser=onSnapshot(doc(db,'users',u.uid),snap=>{
+    const s=snap.data()?.schedule;
+    if(s){try{const p=JSON.parse(s);if(Array.isArray(p)&&p.length===5){sched=p;renderSchedule()}}catch{}}
+  },e=>showToast(errMsg(e),'⚠️'));
+  unsubTasks=onSnapshot(collection(db,'users',u.uid,'tasks'),snap=>{
+    tasks={}; const cut=Date.now()-7*864e5;
+    snap.forEach(d=>{
+      const t=d.data();
+      if(t.completed&&!t.recurring&&t.completedAt&&t.completedAt<cut){deleteDoc(d.ref).catch(()=>{});return}
+      tasks[d.id]=t;
+    });
+    render(); setSync('synced','ซิงค์แล้ว ☁️');
+  },e=>{setSync('error','เชื่อมไม่ได้ ⚠️');showToast(errMsg(e),'⚠️')});
+});
+renderSchedule();
+</script>
+</body>
+</html>
