@@ -329,7 +329,7 @@ const hmMin=([h,m])=>h*60+m;
 const pTime=i=>`${fmtHM(hmMin(PERIODS[i].start))}-${fmtHM(hmMin(PERIODS[i].end))}`;
 
 /* ══ STATE ══ */
-let user=null, tasks={}, unsubTasks=null, unsubUser=null;
+let banned=false, user=null, tasks={}, unsubTasks=null, unsubUser=null;
 let editingId=null, repeatOn=false, specificDates=[], linkedSubjects=[], modalTmpSubs=[], editCell=null;
 
 /* ══ RENDER TIMETABLE ══ */
@@ -723,14 +723,14 @@ onAuthStateChanged(auth,u=>{
   user=u;
   if(!u){
     tasks={}; sched=JSON.parse(JSON.stringify(DEFAULT_SCHED)); editSched=false;
-    $('app').classList.add('hidden'); $('auth-screen').classList.remove('hidden'); showForm('login'); setSync('','ยังไม่ได้เข้าสู่ระบบ'); return;
+    $('app').classList.add('hidden'); $('auth-screen').classList.remove('hidden'); showForm('login'); setSync('','ยังไม่ได้เข้าสู่ระบบ'); if(banned){authErr('บัญชีนี้ถูกระงับโดยผู้ดูแลระบบ');banned=false} return;
   }
   $('auth-screen').classList.add('hidden'); $('app').classList.remove('hidden');
   $('user-name').textContent=u.displayName||u.email;
   $('verify-banner').classList.toggle('hidden',u.emailVerified);
   setSync('syncing','เชื่อมต่อ...'); renderSchedule();
   unsubUser=onSnapshot(doc(db,'users',u.uid),snap=>{
-    const dd=snap.data()||{};if(dd.forceLogoutAt&&dd.forceLogoutAt>Date.parse(u.metadata.lastSignInTime||0)){showToast('ผู้ดูแลระบบสั่งให้ออกจากระบบ','🚪');signOut(auth);return}prefs={...DEFAULT_PREFS,...(dd.notify||{})};const s=dd.schedule;
+    const dd=snap.data()||{};if(dd.banned){banned=true;signOut(auth);return}if(dd.forceLogoutAt&&dd.forceLogoutAt>Date.parse(u.metadata.lastSignInTime||0)){showToast('ผู้ดูแลระบบสั่งให้ออกจากระบบ','🚪');signOut(auth);return}prefs={...DEFAULT_PREFS,...(dd.notify||{})};const s=dd.schedule;
     if(s){try{const p=JSON.parse(s);if(Array.isArray(p)&&p.length===5){sched=p;renderSchedule()}}catch{}}
   },e=>showToast(errMsg(e),'⚠️'));
   unsubTasks=onSnapshot(collection(db,'users',u.uid,'tasks'),snap=>{
@@ -741,7 +741,7 @@ onAuthStateChanged(auth,u=>{
       tasks[d.id]=t;
     });
     render(); setSync('synced','ซิงค์แล้ว ☁️'); checkReminders();
-  },e=>{setSync('error','เชื่อมไม่ได้ ⚠️');showToast(errMsg(e),'⚠️')});
+  },e=>{if(banned)return;setSync('error','เชื่อมไม่ได้ ⚠️');showToast(errMsg(e),'⚠️')});
 });
 const ovs=document.querySelectorAll('.modal-overlay');
 const syncModal=()=>document.body.classList.toggle('modal-open',[...ovs].some(o=>!o.classList.contains('hidden')));
