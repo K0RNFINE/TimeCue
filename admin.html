@@ -40,6 +40,7 @@ button:active{transform:scale(.96)}button:hover{opacity:.88}button:disabled{opac
 .stat b{display:block;font-family:var(--fhud);font-size:1.1rem;color:var(--cyan)}
 .user-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .user-item{background:var(--glass);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px}
+.user-item.banned{border-left-color:var(--red);background:rgba(248,113,113,.07)}
 .user-item.sel{border-left-color:var(--gold);box-shadow:0 0 14px rgba(251,191,36,.15)}
 .u-name{font-weight:700;font-size:.95rem}
 .u-meta{font-size:.74rem;color:var(--muted);line-height:1.5;word-break:break-all}
@@ -79,6 +80,7 @@ label.chk{display:flex;gap:6px;align-items:center;font-size:.82rem;cursor:pointe
     <div class="topbar"><h1>SCHOOLOS · ADMIN PANEL</h1><button class="btn-ghost btn-sm" id="a-logout" type="button">ออกจากระบบ</button></div>
     <div class="stats">
       <div class="stat"><b id="st-users">0</b>ผู้ใช้ทั้งหมด</div>
+      <div class="stat"><b id="st-ban">0</b>ถูกแบน</div>
       <div class="stat"><b id="st-sel">-</b>ผู้ใช้ที่เลือก</div>
     </div>
     <div class="grid">
@@ -153,7 +155,7 @@ onAuthStateChanged(auth,u=>{
   $('login-view').classList.add('hidden'); $('panel-view').classList.remove('hidden');
   unsubUsers=onSnapshot(collection(db,'users'),snap=>{
     users=snap.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.name||a.email||'').localeCompare(b.name||b.email||''));
-    $('st-users').textContent=users.length; renderUsers();
+    $('st-users').textContent=users.length; $('st-ban').textContent=users.filter(u=>u.banned).length; renderUsers();
   },e=>toast('โหลดผู้ใช้ไม่ได้: '+errMsg(e)));
 });
 
@@ -164,13 +166,14 @@ function renderUsers(){
   const arr=users.filter(u=>!q||(u.name||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q));
   if(!arr.length){list.innerHTML='<div class="card-sub">ไม่พบผู้ใช้</div>';return}
   arr.forEach(u=>{
-    const el=document.createElement('div'); el.className='user-item'+(u.uid===selUid?' sel':'');
-    el.innerHTML=`<div class="u-name">${esc(u.name||'(ไม่มีชื่อ)')}</div>
+    const el=document.createElement('div'); el.className='user-item'+(u.uid===selUid?' sel':'')+(u.banned?' banned':'');
+    el.innerHTML=`<div class="u-name">${esc(u.name||'(ไม่มีชื่อ)')}${u.banned?' <span style="color:var(--red);font-size:.72rem">🚫 ถูกแบน</span>':''}</div>
       <div class="u-meta">${esc(u.email||'-')}${u.phone?' · '+esc(u.phone):''}<br>สมัครเมื่อ ${u.createdAt?fmt(new Date(u.createdAt)):'-'}${u.forceLogoutAt?' · ออกจากระบบโดยแอดมิน '+fmt(new Date(u.forceLogoutAt)):''}</div>
       <div class="u-btns">
         <button class="btn-main btn-sm" data-a="tasks" data-u="${u.uid}">📋 งาน</button>
         <button class="btn-gold btn-sm" data-a="reset" data-u="${u.uid}">🔑 รีเซ็ตรหัสผ่าน</button>
-        <button class="btn-red btn-sm" data-a="logout" data-u="${u.uid}">🚪 บังคับออกจากระบบ</button>
+        <button class="btn-red btn-sm" data-a="logout" data-u="${u.uid}">🚪 บังคับออกจากระบบ (ครั้งเดียว)</button>
+        <button class="${u.banned?'btn-green':'btn-red'} btn-sm" data-a="ban" data-u="${u.uid}">${u.banned?'✅ ปลดแบน':'🚫 แบนถาวร'}</button>
       </div>`;
     list.appendChild(el);
   });
@@ -187,6 +190,11 @@ $('user-list').onclick=async e=>{
   if(b.dataset.a==='logout'){
     if(!confirm(`บังคับ ${u.name||u.email} ออกจากระบบ?`))return;
     try{await updateDoc(doc(db,'users',u.uid),{forceLogoutAt:Date.now()});toast('สั่งให้ออกจากระบบแล้ว 🚪')}catch(err){toast(errMsg(err))}
+  }
+  if(b.dataset.a==='ban'){
+    const ban=!u.banned;
+    if(!confirm(ban?`แบน ${u.name||u.email}? จะเข้าสู่ระบบไม่ได้จนกว่าจะปลดแบน`:`ปลดแบน ${u.name||u.email}?`))return;
+    try{await updateDoc(doc(db,'users',u.uid),ban?{banned:true,bannedAt:Date.now(),forceLogoutAt:Date.now()}:{banned:false});toast(ban?'แบนผู้ใช้แล้ว 🚫':'ปลดแบนแล้ว ✅')}catch(err){toast(errMsg(err))}
   }
 };
 
