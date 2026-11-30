@@ -649,7 +649,13 @@ $('tab-login').onclick=()=>showForm('login'); $('tab-register').onclick=()=>show
 const busy=(btn,on)=>{btn.disabled=on};
 
 let rv=null;
-function newVerifier(){if(rv){try{rv.clear()}catch{}}$('recaptcha-box').innerHTML='';rv=new RecaptchaVerifier(auth,'recaptcha-box',{size:'invisible'});return rv}
+function newVerifier(){
+  if(rv){try{rv.clear()}catch{}rv=null}
+  const box=document.createElement('div'); box.id='recaptcha-box';
+  $('recaptcha-box').replaceWith(box);
+  rv=new RecaptchaVerifier(auth,box,{size:'invisible'});
+  return rv;
+}
 
 $('btn-register').onclick=async()=>{
   const name=$('r-name').value.trim(),email=$('r-email').value.trim(),pass=$('r-pass').value;
