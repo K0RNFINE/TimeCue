@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>SchoolOS · Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b12;--surface:rgba(10,18,36,.9);--glass:rgba(255,255,255,.05);--border:rgba(80,140,255,.18);--accent:#4f9eff;--accent2:#a78bfa;--green:#34d399;--gold:#fbbf24;--red:#f87171;--cyan:#22d3ee;--text:#ddeeff;--muted:#6a8fb0;--r:13px;--fhud:'Orbitron',monospace;--fbody:'Sarabun',sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fbody);background:var(--bg);background-image:url('jpcity.jfif'),radial-gradient(ellipse at 15% 10%,rgba(248,113,113,.08),transparent 50%),radial-gradient(ellipse at 85% 90%,rgba(167,139,250,.09),transparent 50%);background-size:cover;background-position:center;background-attachment:fixed;background-blend-mode:overlay,normal,normal;color:var(--text);min-height:100vh}
+.hidden{display:none!important}
+.page{max-width:1020px;margin:0 auto;padding:24px 18px 60px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.card-title{font-family:var(--fhud);font-size:.72rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:5px}
+.card-sub{font-size:.8rem;color:var(--muted);margin-bottom:12px;line-height:1.5}
+h1{font-family:var(--fhud);font-size:clamp(.9rem,3.5vw,1.3rem);letter-spacing:.06em;background:linear-gradient(135deg,var(--red),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.stack{display:flex;flex-direction:column;gap:9px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,textarea{font-family:var(--fbody);background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:9px;color:var(--text);outline:none;padding:9px 12px;font-size:.9rem;width:100%;color-scheme:dark}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,158,255,.12)}
+input[type=checkbox]{width:auto}
+.row input{flex:1 1 120px;width:auto}
+button{font-family:var(--fbody);font-weight:700;border:none;border-radius:999px;padding:7px 16px;cursor:pointer;font-size:.82rem;white-space:nowrap;color:var(--text);transition:opacity .15s,transform .1s}
+button:active{transform:scale(.96)}button:hover{opacity:.88}button:disabled{opacity:.5;cursor:wait}
+.btn-main{background:linear-gradient(135deg,var(--accent),#3b82f6);color:#fff}
+.btn-green{background:linear-gradient(135deg,var(--green),#059669);color:#fff}
+.btn-red{background:linear-gradient(135deg,var(--red),#dc2626);color:#fff}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#d97706);color:#1a0e00}
+.btn-purple{background:linear-gradient(135deg,var(--accent2),#7c3aed);color:#fff}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--border)}
+.btn-sm{padding:4px 11px;font-size:.72rem}
+.err{color:var(--red);font-size:.82rem;min-height:1.1em;margin-top:8px}
+.login-wrap{min-height:80vh;display:flex;align-items:center;justify-content:center}
+.login-wrap .card{width:100%;max-width:360px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--glass);border:1px solid var(--border);border-radius:10px;padding:8px 14px;font-size:.8rem;color:var(--muted)}
+.stat b{display:block;font-family:var(--fhud);font-size:1.1rem;color:var(--cyan)}
+.user-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.user-item{background:var(--glass);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px}
+.user-item.sel{border-left-color:var(--gold);box-shadow:0 0 14px rgba(251,191,36,.15)}
+.u-name{font-weight:700;font-size:.95rem}
+.u-meta{font-size:.74rem;color:var(--muted);line-height:1.5;word-break:break-all}
+.u-btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.task-item{background:var(--glass);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:9px;padding:9px 11px}
+.task-item.done{opacity:.55;border-left-color:rgba(120,120,140,.5)}
+.task-item.pri{border-left-color:var(--gold)}
+.t-text{font-size:.88rem;font-weight:600;line-height:1.4}
+.t-meta{font-size:.72rem;color:var(--muted);margin-top:2px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(10,18,36,.96);border:1px solid var(--border);border-radius:var(--r);padding:12px 20px;font-size:.88rem;z-index:9990;transition:transform .3s,opacity .3s;opacity:0;max-width:92vw}
+.toast.show{transform:translateX(-50%);opacity:1}
+label.chk{display:flex;gap:6px;align-items:center;font-size:.82rem;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.page{padding:14px 10px 70px}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="page">
+
+  <!-- LOGIN -->
+  <div class="login-wrap" id="login-view">
+    <div class="card">
+      <div class="card-title">🛡️ Admin Panel</div>
+      <div class="card-sub">เฉพาะผู้ดูแลระบบเท่านั้น</div>
+      <div class="stack">
+        <input type="text" id="a-id" placeholder="ID" autocomplete="username"/>
+        <input type="password" id="a-pass" placeholder="Password" autocomplete="current-password"/>
+        <button class="btn-main" id="a-login" type="button">เข้าสู่ระบบ</button>
+      </div>
+      <div class="err" id="a-err"></div>
+    </div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel-view" class="hidden">
+    <div class="topbar"><h1>SCHOOLOS · ADMIN PANEL</h1><button class="btn-ghost btn-sm" id="a-logout" type="button">ออกจากระบบ</button></div>
+    <div class="stats">
+      <div class="stat"><b id="st-users">0</b>ผู้ใช้ทั้งหมด</div>
+      <div class="stat"><b id="st-sel">-</b>ผู้ใช้ที่เลือก</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">👥 ผู้ใช้</div>
+        <input type="text" id="u-search" placeholder="ค้นหาชื่อหรืออีเมล"/>
+        <div class="user-list" id="user-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 งานของผู้ใช้</div>
+        <div class="card-sub" id="t-sub">เลือกผู้ใช้จากรายการด้านซ้ายเพื่อดูและแก้ไขงาน</div>
+        <div id="t-panel" class="hidden stack">
+          <textarea id="t-text" placeholder="รายละเอียดงาน" style="min-height:64px"></textarea>
+          <div class="row"><input type="date" id="t-date"/><input type="time" id="t-time"/></div>
+          <div class="row"><label class="chk"><input type="checkbox" id="t-pri"> ⭐ สำคัญ</label><label class="chk"><input type="checkbox" id="t-done"> ✅ เสร็จแล้ว</label></div>
+          <div class="row"><button class="btn-main" id="t-save" type="button">＋ เพิ่มงาน</button><button class="btn-ghost btn-sm hidden" id="t-cancel" type="button">ยกเลิกการแก้ไข</button></div>
+          <div class="stack" id="t-list" style="margin-top:6px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,onSnapshot,addDoc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyAxFFNKJddOUkVbeGYgnsqbxZW7BvhF5lY",
+  authDomain:"timecue-5051a.firebaseapp.com",
+  projectId:"timecue-5051a",
+  storageBucket:"timecue-5051a.firebasestorage.app",
+  messagingSenderId:"507144008951",
+  appId:"1:507144008951:web:d35af09e4e88ed2371cff2"
+};
+// Separate app instance = separate login session from the student site
+const app=initializeApp(firebaseConfig,'admin');
+const auth=getAuth(app), db=getFirestore(app);
+const ADMIN_ID='admin', ADMIN_EMAIL='admin@schoolos.app'; // password lives only in Firebase Auth, never in this file
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=v=>String(v).padStart(2,'0');
+let tT; const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),4000)};
+const fmt=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const ERR={'permission-denied':'ไม่มีสิทธิ์ (ตรวจสอบ Firestore Rules และ UID ผู้ดูแล)','auth/too-many-requests':'ลองบ่อยเกินไป กรุณารอสักครู่','auth/network-request-failed':'เชื่อมต่อเครือข่ายไม่ได้'};
+const errMsg=e=>ERR[e.code]||e.message;
+
+let users=[], selUid=null, unsubUsers=null, unsubTasks=null, tasks={}, editId=null;
+
+/* ── LOGIN ── */
+async function login(){
+  $('a-err').textContent=''; $('a-login').disabled=true;
+  const id=$('a-id').value.trim().toLowerCase(), pw=$('a-pass').value;
+  if(id!==ADMIN_ID){ $('a-err').textContent='ID หรือรหัสผ่านไม่ถูกต้อง'; $('a-login').disabled=false; return; }
+  try{await signInWithEmailAndPassword(auth,ADMIN_EMAIL,pw)}
+  catch(e){$('a-err').textContent=['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-login-credentials'].includes(e.code)?'ID หรือรหัสผ่านไม่ถูกต้อง':errMsg(e)}
+  $('a-login').disabled=false;
+}
+$('a-login').onclick=login;
+$('a-pass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('a-logout').onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,u=>{
+  unsubUsers&&unsubUsers(); unsubTasks&&unsubTasks(); unsubUsers=unsubTasks=null;
+  if(!u||u.email!==ADMIN_EMAIL){
+    if(u)signOut(auth);
+    users=[];selUid=null;tasks={};
+    $('panel-view').classList.add('hidden'); $('login-view').classList.remove('hidden'); $('a-pass').value=''; return;
+  }
+  $('login-view').classList.add('hidden'); $('panel-view').classList.remove('hidden');
+  unsubUsers=onSnapshot(collection(db,'users'),snap=>{
+    users=snap.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(a.name||a.email||'').localeCompare(b.name||b.email||''));
+    $('st-users').textContent=users.length; renderUsers();
+  },e=>toast('โหลดผู้ใช้ไม่ได้: '+errMsg(e)));
+});
+
+/* ── USERS ── */
+$('u-search').oninput=renderUsers;
+function renderUsers(){
+  const q=$('u-search').value.trim().toLowerCase(), list=$('user-list'); list.innerHTML='';
+  const arr=users.filter(u=>!q||(u.name||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q));
+  if(!arr.length){list.innerHTML='<div class="card-sub">ไม่พบผู้ใช้</div>';return}
+  arr.forEach(u=>{
+    const el=document.createElement('div'); el.className='user-item'+(u.uid===selUid?' sel':'');
+    el.innerHTML=`<div class="u-name">${esc(u.name||'(ไม่มีชื่อ)')}</div>
+      <div class="u-meta">${esc(u.email||'-')}${u.phone?' · '+esc(u.phone):''}<br>สมัครเมื่อ ${u.createdAt?fmt(new Date(u.createdAt)):'-'}${u.forceLogoutAt?' · ออกจากระบบโดยแอดมิน '+fmt(new Date(u.forceLogoutAt)):''}</div>
+      <div class="u-btns">
+        <button class="btn-main btn-sm" data-a="tasks" data-u="${u.uid}">📋 งาน</button>
+        <button class="btn-gold btn-sm" data-a="reset" data-u="${u.uid}">🔑 รีเซ็ตรหัสผ่าน</button>
+        <button class="btn-red btn-sm" data-a="logout" data-u="${u.uid}">🚪 บังคับออกจากระบบ</button>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+$('user-list').onclick=async e=>{
+  const b=e.target.closest('button[data-a]'); if(!b)return;
+  const u=users.find(x=>x.uid===b.dataset.u); if(!u)return;
+  if(b.dataset.a==='tasks')selectUser(u.uid);
+  if(b.dataset.a==='reset'){
+    if(!u.email)return toast('ผู้ใช้นี้ไม่มีอีเมล');
+    if(!confirm(`ส่งอีเมลรีเซ็ตรหัสผ่านไปที่ ${u.email}?`))return;
+    try{await sendPasswordResetEmail(auth,u.email);toast('ส่งลิงก์รีเซ็ตรหัสผ่านแล้ว 🔑')}catch(err){toast(errMsg(err))}
+  }
+  if(b.dataset.a==='logout'){
+    if(!confirm(`บังคับ ${u.name||u.email} ออกจากระบบ?`))return;
+    try{await updateDoc(doc(db,'users',u.uid),{forceLogoutAt:Date.now()});toast('สั่งให้ออกจากระบบแล้ว 🚪')}catch(err){toast(errMsg(err))}
+  }
+};
+
+/* ── TASKS ── */
+function selectUser(uid){
+  selUid=uid; const u=users.find(x=>x.uid===uid);
+  $('st-sel').textContent=u?(u.name||u.email||'-').slice(0,14):'-';
+  $('t-sub').textContent=`งานของ ${u?.name||u?.email||uid}`; $('t-panel').classList.remove('hidden');
+  resetForm(); renderUsers(); unsubTasks&&unsubTasks();
+  unsubTasks=onSnapshot(collection(db,'users',uid,'tasks'),snap=>{
+    tasks={}; snap.forEach(d=>tasks[d.id]=d.data()); renderTasks();
+  },e=>toast('โหลดงานไม่ได้: '+errMsg(e)));
+}
+function renderTasks(){
+  const l=$('t-list'); l.innerHTML='';
+  const arr=Object.entries(tasks).map(([id,t])=>({id,...t})).sort((a,b)=>(a.completed-b.completed)||new Date(a.due)-new Date(b.due));
+  if(!arr.length){l.innerHTML='<div class="card-sub">ยังไม่มีงาน</div>';return}
+  arr.forEach(t=>{
+    const el=document.createElement('div'); el.className='task-item'+(t.completed?' done':t.priority?' pri':'');
+    el.innerHTML=`<div class="t-text">${t.priority?'⭐ ':''}${t.recurring?'🔁 ':''}${esc(t.text)}</div>
+      <div class="t-meta">กำหนด ${fmt(new Date(t.due))} · ${t.completed?'✅ เสร็จแล้ว':'⏳ ยังไม่เสร็จ'}${(t.subjects||[]).length?' · '+esc(t.subjects.join(', ')):''}</div>
+      <div class="u-btns">
+        <button class="btn-purple btn-sm" data-a="edit" data-id="${t.id}">✏️ แก้ไข</button>
+        <button class="btn-green btn-sm" data-a="toggle" data-id="${t.id}">${t.completed?'↩ ยังไม่เสร็จ':'✅ เสร็จ'}</button>
+        <button class="btn-red btn-sm" data-a="del" data-id="${t.id}">🗑 ลบ</button>
+      </div>`;
+    l.appendChild(el);
+  });
+}
+function resetForm(){
+  editId=null; $('t-text').value=''; $('t-date').value=''; $('t-time').value=''; $('t-pri').checked=false; $('t-done').checked=false;
+  $('t-save').textContent='＋ เพิ่มงาน'; $('t-cancel').classList.add('hidden');
+}
+$('t-cancel').onclick=resetForm;
+const tdoc=id=>doc(db,'users',selUid,'tasks',id);
+$('t-list').onclick=async e=>{
+  const b=e.target.closest('button[data-a]'); if(!b)return;
+  const id=b.dataset.id,t=tasks[id]; if(!t)return;
+  try{
+    if(b.dataset.a==='del'){if(confirm('ลบงานนี้?'))await deleteDoc(tdoc(id))}
+    if(b.dataset.a==='toggle')await updateDoc(tdoc(id),{completed:!t.completed,completedAt:t.completed?null:Date.now()});
+    if(b.dataset.a==='edit'){
+      const d=new Date(t.due); editId=id;
+      $('t-text').value=t.text; $('t-date').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; $('t-time').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      $('t-pri').checked=!!t.priority; $('t-done').checked=!!t.completed;
+      $('t-save').textContent='💾 บันทึกการแก้ไข'; $('t-cancel').classList.remove('hidden'); $('t-text').focus();
+    }
+  }catch(err){toast(errMsg(err))}
+};
+$('t-save').onclick=async()=>{
+  const text=$('t-text').value.trim(),d=$('t-date').value,tm=$('t-time').value;
+  if(!text)return alert('กรุณาพิมพ์รายละเอียดงาน');
+  const due=new Date(`${d}T${tm}:00`); if(!d||!tm||isNaN(due))return alert('กรุณาเลือกวันและเวลาให้ครบ');
+  const done=$('t-done').checked, fields={text,due:due.toISOString(),priority:$('t-pri').checked,completed:done,completedAt:done?Date.now():null,_notified:[],_emailSent:[]};
+  try{
+    if(editId)await updateDoc(tdoc(editId),fields);
+    else await addDoc(collection(db,'users',selUid,'tasks'),{...fields,recurring:false,recurFreq:null,specificDates:[],subjects:[],createdAt:Date.now()});
+    toast(editId?'บันทึกแล้ว 💾':'เพิ่มงานแล้ว ✅'); resetForm();
+  }catch(err){toast(errMsg(err))}
+};
+</script>
+</body>
+</html>
