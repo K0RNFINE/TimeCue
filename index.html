@@ -144,6 +144,12 @@ table.desktop-table{display:none!important}.mobile-cards{display:flex!important}
 .form-row-inline{flex-direction:column}.form-row-inline input,.form-row-inline select{width:100%}
 .task-top{flex-direction:column;gap:3px}.task-meta{text-align:left}.sync-badge{font-size:.52rem;top:7px;right:7px}}
 @media(min-width:641px){table.desktop-table{display:table!important}.mobile-cards{display:none!important}}
+/* perf: no blur/animation under open modals */
+.modal-overlay{backdrop-filter:none;background:rgba(0,0,0,.72)}
+#auth-screen{backdrop-filter:none;background:rgba(7,11,18,.96)}
+body.modal-open .task-dot,body.modal-open .mob-task-dot{animation:none}
+body.modal-open .card,body.modal-open .sync-badge,body.modal-open .prog-block{backdrop-filter:none}
+body.modal-open .clock-box{box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -737,6 +743,9 @@ onAuthStateChanged(auth,u=>{
     render(); setSync('synced','ซิงค์แล้ว ☁️'); checkReminders();
   },e=>{setSync('error','เชื่อมไม่ได้ ⚠️');showToast(errMsg(e),'⚠️')});
 });
+const ovs=document.querySelectorAll('.modal-overlay');
+const syncModal=()=>document.body.classList.toggle('modal-open',[...ovs].some(o=>!o.classList.contains('hidden')));
+ovs.forEach(o=>new MutationObserver(syncModal).observe(o,{attributes:true,attributeFilter:['class']}));
 renderSchedule();
 </script>
 </body>
