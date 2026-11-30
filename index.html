@@ -149,7 +149,7 @@ table.desktop-table{display:none!important}.mobile-cards{display:flex!important}
 <body>
 <div class="sync-badge" id="sync-badge"><div class="sync-dot"></div><span id="sync-text">เชื่อมต่อ...</span></div>
 <div class="toast" id="toast"><span id="toast-icon">🔔</span><span id="toast-msg"></span></div>
-<div id="recaptcha-box"></div>
+
 
 <!-- AUTH -->
 <div id="auth-screen">
@@ -171,34 +171,28 @@ table.desktop-table{display:none!important}.mobile-cards{display:flex!important}
       <input type="password" id="r-pass2" placeholder="ยืนยันรหัสผ่าน" autocomplete="new-password"/>
       <button class="btn-main" id="btn-register" type="button">สมัครสมาชิก</button>
     </div>
-    <div class="form-stack hidden" id="form-mfa">
-      <div style="font-size:.85rem">🔐 ส่งรหัส 6 หลักไปที่ <b id="mfa-phone"></b> แล้ว</div>
-      <input type="text" id="mfa-code" class="code-input" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code"/>
-      <button class="btn-main" id="btn-mfa" type="button">ยืนยันรหัส</button>
-      <div class="form-row-inline"><button class="link" id="btn-mfa-resend" type="button">ส่งรหัสใหม่</button><button class="link" id="btn-mfa-cancel" type="button">ยกเลิก</button></div>
-    </div>
     <div class="auth-err" id="auth-err"></div><div class="auth-info" id="auth-info"></div>
   </div>
 </div>
 
-<!-- 2FA SETTINGS -->
-<div class="modal-overlay hidden" id="mfa-modal">
+<!-- NOTIFY SETTINGS -->
+<div class="modal-overlay hidden" id="notify-modal">
   <div class="modal-box">
-    <div class="modal-title">🔐 ยืนยันตัวตน 2 ขั้นตอน (SMS)</div>
+    <div class="modal-title">🔔 แจ้งเตือนก่อนถึงกำหนดส่ง</div>
     <div class="form-stack">
-      <div id="mfa-status" style="font-size:.85rem"></div>
-      <div class="form-stack" id="mfa-enroll-1">
-        <input type="tel" id="mfa-new-phone" placeholder="เบอร์โทร เช่น 0812345678"/>
-        <button class="btn-main" id="btn-mfa-send" type="button">ส่งรหัส SMS</button>
-      </div>
-      <div class="form-stack hidden" id="mfa-enroll-2">
-        <input type="text" id="mfa-enroll-code" class="code-input" inputmode="numeric" maxlength="6" placeholder="------"/>
-        <button class="btn-complete" id="btn-mfa-enroll" type="button">ยืนยันและเปิด 2FA</button>
-      </div>
-      <button class="btn-delete hidden" id="btn-mfa-off" type="button">ปิด 2FA</button>
-      <div class="auth-err" id="mfa-err"></div>
+      <div style="font-size:.8rem;color:var(--muted)">เตือนก่อนกำหนด:</div>
+      <label class="subject-opt"><input type="checkbox" class="n-off" value="1440" style="width:auto"> 1 วัน</label>
+      <label class="subject-opt"><input type="checkbox" class="n-off" value="120" style="width:auto"> 2 ชั่วโมง</label>
+      <label class="subject-opt"><input type="checkbox" class="n-off" value="60" style="width:auto"> 1 ชั่วโมง</label>
+      <div style="font-size:.8rem;color:var(--muted);margin-top:4px">ช่องทาง:</div>
+      <label class="subject-opt"><input type="checkbox" id="n-web" style="width:auto"> 🌐 แจ้งเตือนบนเว็บ <small style="color:var(--muted)">(ทำงานเฉพาะตอนเปิดหน้าเว็บค้างไว้)</small></label>
+      <label class="subject-opt"><input type="checkbox" id="n-email" style="width:auto"> 📧 ส่งอีเมล</label>
+      <input type="email" id="n-email-to" placeholder="อีเมลที่รับแจ้งเตือน"/>
+      <div style="font-size:.72rem;color:var(--muted)">อีเมลส่งจากเซิร์ฟเวอร์ (Cloud Function) ต้องติดตั้งก่อนจึงจะส่งจริง</div>
+      <div id="n-note" style="font-size:.74rem;color:var(--gold)"></div>
+      <button class="btn-ghost btn-sm" id="n-test" type="button">ทดสอบแจ้งเตือนบนเว็บ</button>
     </div>
-    <div class="modal-actions"><button class="btn-ghost btn-sm" id="mfa-close" type="button">ปิด</button></div>
+    <div class="modal-actions"><button class="btn-ghost btn-sm" id="n-close" type="button">ปิด</button><button class="btn-main btn-sm" id="n-save" type="button">บันทึก</button></div>
   </div>
 </div>
 
@@ -226,15 +220,15 @@ table.desktop-table{display:none!important}.mobile-cards{display:flex!important}
 
 <div class="page hidden" id="app">
   <div class="userbar">
-    <span>👤 <span class="who" id="user-name"></span> <span id="mfa-badge" style="color:var(--muted);font-size:.75rem"></span></span>
+    <span>👤 <span class="who" id="user-name"></span> </span>
     <span class="acts">
       <button class="btn-ghost btn-sm" id="btn-edit-sched" type="button">✏️ แก้ไขตาราง</button>
       <button class="btn-ghost btn-sm hidden" id="btn-reset-sched" type="button">↺ ค่าเริ่มต้น</button>
-      <button class="btn-ghost btn-sm" id="btn-open-mfa" type="button">🔐 2FA</button>
+      <button class="btn-ghost btn-sm" id="btn-open-notify" type="button">🔔 แจ้งเตือน</button>
       <button class="btn-ghost btn-sm" id="btn-logout" type="button">ออกจากระบบ</button>
     </span>
   </div>
-  <div class="banner hidden" id="verify-banner"><span>📧 ยังไม่ได้ยืนยันอีเมล (ต้องยืนยันก่อนเปิด 2FA)</span><button class="btn-priority btn-sm" id="btn-resend-verify" type="button">ส่งลิงก์ยืนยันอีกครั้ง</button></div>
+  <div class="banner hidden" id="verify-banner"><span>📧 ยังไม่ได้ยืนยันอีเมล (ยืนยันเพื่อความปลอดภัยของบัญชี)</span><button class="btn-priority btn-sm" id="btn-resend-verify" type="button">ส่งลิงก์ยืนยันอีกครั้ง</button></div>
 
   <div class="tt-header">
     <h1>SCHOOLOS · ม.6/1 กลุ่ม 2 · ภาคเรียน 2/2569</h1>
@@ -281,8 +275,8 @@ table.desktop-table{display:none!important}.mobile-cards{display:flex!important}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAnalytics,isSupported} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,sendEmailVerification,sendPasswordResetEmail,multiFactor,getMultiFactorResolver,PhoneAuthProvider,PhoneMultiFactorGenerator,RecaptchaVerifier} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,setDoc,onSnapshot,collection,addDoc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,sendEmailVerification,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,setDoc,onSnapshot,collection,addDoc,updateDoc,deleteDoc,arrayUnion} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyAxFFNKJddOUkVbeGYgnsqbxZW7BvhF5lY",
@@ -529,7 +523,7 @@ function checkRecurring(){
   Object.entries(tasks).forEach(([key,t])=>{
     if(!t.recurring||t.completed||Date.now()<=new Date(t.due).getTime())return;
     const nd=nextRecurDue(t); if(!nd)return;
-    updateDoc(tdoc(key),{due:nd,completed:false,completedAt:null,_warned:false}).catch(()=>{});
+    updateDoc(tdoc(key),{due:nd,completed:false,completedAt:null,_notified:[],_emailSent:[]}).catch(()=>{});
     showToast(`🔁 ${t.text} — รอบถัดไป: ${fmtDue(new Date(nd))}`,'🔁');
   });
 }
@@ -538,9 +532,8 @@ setInterval(()=>{
   Object.entries(tasks).forEach(([key,t])=>{
     if(t.completed)return; const ms=new Date(t.due)-Date.now(),rem=$(`tr-${key}`);
     if(rem){rem.textContent=fmtRemaining(ms);rem.style.color=remColor(ms)}
-    if(ms>0&&ms<300000&&!t._warned){showToast(`⏰ ${t.text} — ${fmtRemaining(ms)}`,'⏰');updateDoc(tdoc(key),{_warned:true}).catch(()=>{})}
   });
-  checkRecurring();
+  checkRecurring(); checkReminders();
 },30000);
 
 /* ══ ADD / EDIT / ACTIONS ══ */
@@ -550,7 +543,7 @@ $('add-task').onclick=async()=>{
   if(!due)return alert('กรุณาเลือกวันและเวลาส่งให้ครบ');
   if(repeatOn&&freq==='specific'&&!specificDates.length)return alert('กรุณาเพิ่มวันที่อย่างน้อย 1 วัน');
   setSync('syncing','กำลังบันทึก...');
-  const payload={text,due:due.toISOString(),completed:false,completedAt:null,priority:false,recurring:repeatOn,recurFreq:repeatOn?freq:null,specificDates:repeatOn&&freq==='specific'?specificDates:[],subjects:linkedSubjects,_warned:false};
+  const payload={text,due:due.toISOString(),completed:false,completedAt:null,priority:false,recurring:repeatOn,recurFreq:repeatOn?freq:null,specificDates:repeatOn&&freq==='specific'?specificDates:[],subjects:linkedSubjects,_notified:[],_emailSent:[]};
   try{
     if(editingId){const old=tasks[editingId]||{};await updateDoc(tdoc(editingId),{...payload,priority:!!old.priority})}
     else await addDoc(collection(db,'users',user.uid,'tasks'),{...payload,createdAt:Date.now()});
@@ -568,7 +561,7 @@ async function handleClick(e){
       if(t.recurring){
         const nd=nextRecurDue(t);
         await updateDoc(tdoc(key),{completed:true,completedAt:Date.now()});
-        if(nd){setTimeout(()=>updateDoc(tdoc(key),{due:nd,completed:false,completedAt:null,_warned:false}).catch(()=>{}),1500);showToast(`✅ ${t.text} · รอบถัดไป: ${fmtDue(new Date(nd))}`,'🔁')}
+        if(nd){setTimeout(()=>updateDoc(tdoc(key),{due:nd,completed:false,completedAt:null,_notified:[],_emailSent:[]}).catch(()=>{}),1500);showToast(`✅ ${t.text} · รอบถัดไป: ${fmtDue(new Date(nd))}`,'🔁')}
       }else await updateDoc(tdoc(key),{completed:true,completedAt:Date.now()});
     }
     if(action==='edit'){
@@ -644,18 +637,9 @@ setInterval(ttTick,1000);
 /* ══ AUTH UI ══ */
 const authErr=m=>{$('auth-err').textContent=m||'';$('auth-info').textContent=''};
 const authInfo=m=>{$('auth-info').textContent=m||'';$('auth-err').textContent=''};
-function showForm(which){['login','register','mfa'].forEach(f=>$('form-'+f).classList.toggle('hidden',f!==which));$('tab-login').classList.toggle('active',which==='login');$('tab-register').classList.toggle('active',which==='register');document.querySelector('.auth-tabs').classList.toggle('hidden',which==='mfa');authErr('')}
+function showForm(which){['login','register'].forEach(f=>$('form-'+f).classList.toggle('hidden',f!==which));$('tab-login').classList.toggle('active',which==='login');$('tab-register').classList.toggle('active',which==='register');authErr('')}
 $('tab-login').onclick=()=>showForm('login'); $('tab-register').onclick=()=>showForm('register');
 const busy=(btn,on)=>{btn.disabled=on};
-
-let rv=null;
-function newVerifier(){
-  if(rv){try{rv.clear()}catch{}rv=null}
-  const box=document.createElement('div'); box.id='recaptcha-box';
-  $('recaptcha-box').replaceWith(box);
-  rv=new RecaptchaVerifier(auth,box,{size:'invisible'});
-  return rv;
-}
 
 $('btn-register').onclick=async()=>{
   const name=$('r-name').value.trim(),email=$('r-email').value.trim(),pass=$('r-pass').value;
@@ -672,37 +656,12 @@ $('btn-register').onclick=async()=>{
   busy($('btn-register'),false);
 };
 
-let mfaResolver=null,mfaVerId=null;
-async function sendLoginSms(){
-  const hint=mfaResolver.hints[0];
-  mfaVerId=await new PhoneAuthProvider(auth).verifyPhoneNumber({multiFactorHint:hint,session:mfaResolver.session},newVerifier());
-  $('mfa-phone').textContent=hint.phoneNumber||'เบอร์ที่ลงทะเบียน';
-}
 $('btn-login').onclick=async()=>{
   busy($('btn-login'),true);
-  try{await signInWithEmailAndPassword(auth,$('l-email').value.trim(),$('l-pass').value)}
-  catch(e){
-    if(e.code==='auth/multi-factor-auth-required'){
-      try{mfaResolver=getMultiFactorResolver(auth,e);await sendLoginSms();showForm('mfa');authInfo('ส่ง SMS แล้ว');$('mfa-code').focus()}
-      catch(e2){authErr(errMsg(e2))}
-    }else authErr(errMsg(e));
-  }
+  try{await signInWithEmailAndPassword(auth,$('l-email').value.trim(),$('l-pass').value)}catch(e){authErr(errMsg(e))}
   busy($('btn-login'),false);
 };
 $('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')$('btn-login').click()});
-$('btn-mfa').onclick=async()=>{
-  const code=$('mfa-code').value.trim(); if(code.length!==6)return authErr('กรอกรหัส 6 หลัก');
-  busy($('btn-mfa'),true);
-  try{
-    const cred=PhoneAuthProvider.credential(mfaVerId,code);
-    await mfaResolver.resolveSignIn(PhoneMultiFactorGenerator.assertion(cred));
-    mfaResolver=null;$('mfa-code').value='';
-  }catch(e){authErr(errMsg(e))}
-  busy($('btn-mfa'),false);
-};
-$('mfa-code').addEventListener('keydown',e=>{if(e.key==='Enter')$('btn-mfa').click()});
-$('btn-mfa-resend').onclick=async()=>{try{await sendLoginSms();authInfo('ส่งรหัสใหม่แล้ว')}catch(e){authErr(errMsg(e))}};
-$('btn-mfa-cancel').onclick=()=>{mfaResolver=null;showForm('login')};
 $('btn-forgot').onclick=async()=>{
   const email=$('l-email').value.trim(); if(!email)return authErr('กรอกอีเมลก่อน แล้วกด "ลืมรหัสผ่าน"');
   try{await sendPasswordResetEmail(auth,email);authInfo('ส่งลิงก์รีเซ็ตรหัสผ่านไปที่อีเมลแล้ว')}catch(e){authErr(errMsg(e))}
@@ -710,44 +669,46 @@ $('btn-forgot').onclick=async()=>{
 $('btn-logout').onclick=()=>signOut(auth);
 $('btn-resend-verify').onclick=async()=>{try{await sendEmailVerification(auth.currentUser);showToast('ส่งลิงก์ยืนยันแล้ว','📧')}catch(e){showToast(errMsg(e),'⚠️')}};
 
-/* ══ 2FA ENROLL ══ */
-let enrollVerId=null;
-const mfaErr=m=>$('mfa-err').textContent=m||'';
-function refreshMfaUI(){
-  const f=user?multiFactor(user).enrolledFactors:[], on=f.length>0;
-  $('mfa-badge').textContent=on?'· 🔐 2FA เปิดอยู่':'';
-  $('mfa-status').textContent=on?`✅ เปิดอยู่ · ${f[0].phoneNumber||'SMS'} — ครั้งต่อไปที่ล็อกอินจะมีการส่งรหัส 6 หลักทาง SMS`:'ยังไม่ได้เปิด — เปิดแล้วทุกครั้งที่ล็อกอินจะต้องกรอกรหัส 6 หลักที่ส่งทาง SMS';
-  $('mfa-enroll-1').classList.toggle('hidden',on); $('mfa-enroll-2').classList.add('hidden'); $('btn-mfa-off').classList.toggle('hidden',!on);
+/* ══ NOTIFICATIONS ══ */
+const OFFSETS={1440:'1 วัน',120:'2 ชั่วโมง',60:'1 ชั่วโมง'};
+const DEFAULT_PREFS={offsets:[1440,120,60],web:false,email:false,emailTo:''};
+let prefs={...DEFAULT_PREFS};
+function pushNotify(title,body){
+  showToast(body.split('\n')[0],'⏰');
+  if('Notification' in window&&Notification.permission==='granted'){try{new Notification(title,{body,tag:'schoolos-'+Date.now()})}catch{}}
 }
-$('btn-open-mfa').onclick=()=>{mfaErr('');refreshMfaUI();$('mfa-modal').classList.remove('hidden')};
-$('mfa-close').onclick=()=>$('mfa-modal').classList.add('hidden');
-$('btn-mfa-send').onclick=async()=>{
-  mfaErr(''); const phone=normPhone($('mfa-new-phone').value); if(phone.length<10)return mfaErr('กรอกเบอร์โทรให้ถูกต้อง');
-  busy($('btn-mfa-send'),true);
-  try{
-    const session=await multiFactor(user).getSession();
-    enrollVerId=await new PhoneAuthProvider(auth).verifyPhoneNumber({phoneNumber:phone,session},newVerifier());
-    $('mfa-enroll-2').classList.remove('hidden'); $('mfa-enroll-code').focus();
-  }catch(e){
-    if(e.code==='auth/unverified-email'){sendEmailVerification(user).catch(()=>{})}
-    mfaErr(errMsg(e));
-  }
-  busy($('btn-mfa-send'),false);
+function checkReminders(){
+  if(!user||!prefs.web||!prefs.offsets.length)return;
+  Object.entries(tasks).forEach(([key,t])=>{
+    if(t.completed)return;
+    const ms=new Date(t.due)-Date.now(); if(ms<=0)return;
+    const done=t._notified||[];
+    const reached=prefs.offsets.filter(m=>ms<=m*60000&&!done.includes(m));
+    if(!reached.length)return;
+    t._notified=[...done,...reached];
+    updateDoc(tdoc(key),{_notified:arrayUnion(...reached)}).catch(()=>{});
+    pushNotify('⏰ งานใกล้ถึงกำหนดส่ง',`${t.text}\n${fmtRemaining(ms)} · กำหนด ${fmtDue(new Date(t.due))}`);
+  });
+}
+$('btn-open-notify').onclick=()=>{
+  document.querySelectorAll('.n-off').forEach(cb=>cb.checked=prefs.offsets.includes(+cb.value));
+  $('n-web').checked=!!prefs.web; $('n-email').checked=!!prefs.email; $('n-email-to').value=prefs.emailTo||user.email||'';
+  $('n-note').textContent=!('Notification' in window)?'⚠️ เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือนบนเว็บ':Notification.permission==='denied'?'⚠️ เบราว์เซอร์บล็อกการแจ้งเตือนไว้ ต้องอนุญาตในการตั้งค่าไซต์':'';
+  $('notify-modal').classList.remove('hidden');
 };
-$('btn-mfa-enroll').onclick=async()=>{
-  const code=$('mfa-enroll-code').value.trim(); if(code.length!==6)return mfaErr('กรอกรหัส 6 หลัก');
-  busy($('btn-mfa-enroll'),true);
-  try{
-    const cred=PhoneAuthProvider.credential(enrollVerId,code);
-    await multiFactor(user).enroll(PhoneMultiFactorGenerator.assertion(cred),'โทรศัพท์');
-    refreshMfaUI(); showToast('เปิดใช้ 2FA แล้ว','🔐'); $('mfa-modal').classList.add('hidden');
-  }catch(e){mfaErr(errMsg(e))}
-  busy($('btn-mfa-enroll'),false);
+$('n-close').onclick=()=>$('notify-modal').classList.add('hidden');
+$('n-test').onclick=async()=>{
+  if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
+  pushNotify('🔔 ทดสอบการแจ้งเตือน','ถ้าเห็นข้อความนี้ แปลว่าแจ้งเตือนบนเว็บทำงานปกติ');
 };
-$('btn-mfa-off').onclick=async()=>{
-  if(!confirm('ปิด 2FA?'))return;
-  try{const f=multiFactor(user).enrolledFactors[0];await multiFactor(user).unenroll(f);refreshMfaUI();showToast('ปิด 2FA แล้ว','🔓')}
-  catch(e){mfaErr(errMsg(e))}
+$('n-save').onclick=async()=>{
+  const offsets=[...document.querySelectorAll('.n-off')].filter(c=>c.checked).map(c=>+c.value).sort((a,b)=>b-a);
+  const web=$('n-web').checked,email=$('n-email').checked,emailTo=$('n-email-to').value.trim();
+  if(email&&!emailTo)return alert('กรอกอีเมลที่รับแจ้งเตือน');
+  if(web&&'Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
+  prefs={offsets,web,email,emailTo};
+  try{await setDoc(doc(db,'users',user.uid),{notify:prefs},{merge:true});showToast('บันทึกการแจ้งเตือนแล้ว','🔔');$('notify-modal').classList.add('hidden');checkReminders()}
+  catch(e){showToast(errMsg(e),'⚠️')}
 };
 
 /* ══ SESSION ══ */
@@ -761,9 +722,9 @@ onAuthStateChanged(auth,u=>{
   $('auth-screen').classList.add('hidden'); $('app').classList.remove('hidden');
   $('user-name').textContent=u.displayName||u.email;
   $('verify-banner').classList.toggle('hidden',u.emailVerified);
-  refreshMfaUI(); setSync('syncing','เชื่อมต่อ...'); renderSchedule();
+  setSync('syncing','เชื่อมต่อ...'); renderSchedule();
   unsubUser=onSnapshot(doc(db,'users',u.uid),snap=>{
-    const s=snap.data()?.schedule;
+    const dd=snap.data()||{};prefs={...DEFAULT_PREFS,...(dd.notify||{})};const s=dd.schedule;
     if(s){try{const p=JSON.parse(s);if(Array.isArray(p)&&p.length===5){sched=p;renderSchedule()}}catch{}}
   },e=>showToast(errMsg(e),'⚠️'));
   unsubTasks=onSnapshot(collection(db,'users',u.uid,'tasks'),snap=>{
@@ -773,7 +734,7 @@ onAuthStateChanged(auth,u=>{
       if(t.completed&&!t.recurring&&t.completedAt&&t.completedAt<cut){deleteDoc(d.ref).catch(()=>{});return}
       tasks[d.id]=t;
     });
-    render(); setSync('synced','ซิงค์แล้ว ☁️');
+    render(); setSync('synced','ซิงค์แล้ว ☁️'); checkReminders();
   },e=>{setSync('error','เชื่อมไม่ได้ ⚠️');showToast(errMsg(e),'⚠️')});
 });
 renderSchedule();
